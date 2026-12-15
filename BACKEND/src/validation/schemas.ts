@@ -19,6 +19,15 @@ export const LotSchema = z.object({
   isTransfer: z.boolean().optional(),
 });
 
+export const LotEditSchema = LotSchema.omit({ id: true }).extend({
+  transferDate: z.string().nullable().optional(),
+  sourceIsin: z.string().nullable().optional(),
+  sourceLotId: z.string().nullable().optional(),
+  operationPPU: z.number().positive().nullable().optional(),
+  operationAmount: z.number().positive().nullable().optional(),
+  isTransfer: z.boolean().nullable().optional(),
+});
+
 export const StoredPortfolioItemSchema = z.object({
   order: z.number().int().nonnegative().optional(),
   isin: z.string(),
@@ -80,6 +89,7 @@ const LotConsumedSchema = z.object({
 
 const TransactionSchema = z.object({
   id: z.string(),
+  lotId: z.string().optional(),
   date: z.string(),
   type: z.enum(['buy', 'sell', 'transfer_out', 'transfer_in']),
   qty: z.number(),

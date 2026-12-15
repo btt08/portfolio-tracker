@@ -14,7 +14,11 @@
   </thead>
   <tbody>
     @for (lot of activeLots(item().lots); track lot.id) {
-      <tr app-lot-item-row-data [lot]="lot" [currPrice]="item().currPrice"></tr>
+      <tr
+        app-lot-item-row-data
+        [lot]="lot"
+        [currPrice]="item().currPrice"
+        (edit)="onEditLot.emit($event)"></tr>
     }
   </tbody>
 </table>

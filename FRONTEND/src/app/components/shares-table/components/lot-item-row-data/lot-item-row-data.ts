@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { LotUtilsService } from 'app/utils/lot-utils.service';
@@ -14,6 +14,7 @@ export class LotItemRowData {
 
   currPrice = input.required<number>();
   lot = input.required<ILot>();
+  edit = output<ILot>();
 
   activeLots = (lots: ILot[]) => this.lotUtils.activeLots(lots);
   lotCurrentValue = (lot: ILot) => this.lotUtils.lotCurrentValue(lot, this.currPrice());
@@ -25,6 +26,6 @@ export class LotItemRowData {
   }
 
   editLot(lot: ILot): void {
-    alert(`Edit lot ${lot.id} - feature not implemented yet`);
+    this.edit.emit(lot);
   }
 }

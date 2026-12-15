@@ -99,6 +99,7 @@ export interface IAvailableQty {
 
 export interface ITransaction {
   id: string;
+  lotId?: string;
   date: string;
   type: 'buy' | 'sell' | 'transfer_out' | 'transfer_in';
   qty: number;

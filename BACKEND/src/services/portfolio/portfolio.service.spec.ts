@@ -34,6 +34,7 @@ function makeItem(isin: string, lots: ILot[]): IStoredPortfolioItem {
 function createService(items: IStoredPortfolioItem[]): PortfolioService {
   const cloned = JSON.parse(JSON.stringify(items)) as IStoredPortfolioItem[];
   const repo = {
+    portfolioExists: () => true,
     loadPortfolio: () => cloned,
     save: () => undefined,
     watch: () => undefined,
@@ -287,5 +288,80 @@ describe('PortfolioService reorderPortfolio', () => {
     expect(result.success).toBe(true);
     expect(service.getRawPortfolio().map(item => item.isin)).toEqual(['CCC', 'AAA', 'HIDDEN']);
     expect(service.getRawPortfolio().map(item => item.order)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('PortfolioService updateLot', () => {
+  it('updates lot totals and recalculates associated transaction cost basis and realized P/L', () => {
+    const lot = makeLot('AAA-lot-1', '2025-01-01', 8, 10);
+    const item = makeItem('AAA', [lot]);
+    item.transactions = [
+      {
+        id: 'buy-1',
+        lotId: lot.id,
+        date: lot.createdDate,
+        type: 'buy',
+        qty: 10,
+        pricePerUnit: 10,
+        costBasis: 100,
+        proceeds: 0,
+        commission: 0,
+        realizedPnl: 0,
+        lotsConsumed: [],
+      },
+      {
+        id: 'sell-1',
+        date: '2025-02-01',
+        type: 'sell',
+        qty: 2,
+        pricePerUnit: 15,
+        costBasis: 20,
+        proceeds: 30,
+        commission: 1,
+        realizedPnl: 9,
+        lotsConsumed: [{ lotId: lot.id, qty: 2, costPerUnit: 10 }],
+      },
+    ];
+    item.realizedPnl = 9;
+    const service = createService([item]);
+
+    const result = service.updateLot('AAA', lot.id, {
+      createdDate: '2025-01-02',
+      qtyRemaining: 7,
+      costPerUnit: 12,
+      commission: 0,
+      totalCost: 84,
+      currency: 'EUR',
+      exchangeRate: 1,
+    });
+
+    expect(result).toBe(true);
+    const updatedItem = service.getRawPortfolio()[0];
+    expect(updatedItem.lots[0].id).toBe(lot.id);
+    expect(updatedItem.lots[0].totalCost).toBe(84);
+    expect(updatedItem.transactions[0].date).toBe('2025-01-02');
+    expect(updatedItem.transactions[0].qty).toBe(9);
+    expect(updatedItem.transactions[0].costBasis).toBe(108);
+    expect(updatedItem.transactions[1].costBasis).toBe(24);
+    expect(updatedItem.transactions[1].lotsConsumed[0].costPerUnit).toBe(12);
+    expect(updatedItem.transactions[1].realizedPnl).toBe(5);
+    expect(updatedItem.realizedPnl).toBe(5);
+    expect(service.getPortfolio()?.items[0].numShares).toBe(7);
+    expect(service.getPortfolio()?.items[0].totalInvested).toBe(84);
+  });
+
+  it('returns false for a missing lot', () => {
+    const service = createService([makeItem('AAA', [])]);
+    expect(
+      service.updateLot('AAA', 'missing', {
+        createdDate: '2025-01-01',
+        qtyRemaining: 1,
+        costPerUnit: 10,
+        commission: 0,
+        totalCost: 10,
+        currency: 'EUR',
+        exchangeRate: 1,
+      })
+    ).toBe(false);
   });
 });

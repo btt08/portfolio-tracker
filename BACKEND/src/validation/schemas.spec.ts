@@ -1,5 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { TransferSchema } from './schemas';
+import { LotEditSchema, TransferSchema } from './schemas';
+
+describe('LotEditSchema', () => {
+  it('validates editable lot data while ignoring any submitted ID', () => {
+    const result = LotEditSchema.safeParse({
+      id: 'changed-id',
+      createdDate: '2026-01-01',
+      qtyRemaining: 2,
+      costPerUnit: 10,
+      commission: 1,
+      totalCost: 21,
+      currency: 'EUR',
+      exchangeRate: 1,
+      transferDate: null,
+      sourceIsin: null,
+      sourceLotId: null,
+      operationPPU: null,
+      operationAmount: null,
+      isTransfer: null,
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect('id' in result.data).toBe(false);
+  });
+});
 
 describe('TransferSchema', () => {
   it('accepts canonical operation fields', () => {

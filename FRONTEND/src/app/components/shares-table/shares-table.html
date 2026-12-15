@@ -98,7 +98,9 @@
               <tr class="lots">
                 <td colspan="14">
                   <div class="lot-container">
-                    <app-lot-table [item]="item" />
+                    <app-lot-table
+                      [item]="item"
+                      (onEditLot)="openEditLot(item, $event)" />
                     <div class="lot-container__forms">
                       <app-lot-form
                         [item]="item"
@@ -152,5 +154,17 @@
       [item]="item"
       [submitting]="!!submitting[item.isin]"
       (lotSubmit)="addLot(item, $event)" />
+  </app-modal>
+}
+
+@if (editingLot(); as editing) {
+  <app-modal
+    [title]="'Edit Lot — ' + editing.item.name + ' — ' + editing.lot.id"
+    (close)="editingLot.set(null)">
+    <app-lot-form
+      [item]="editing.item"
+      [lot]="editing.lot"
+      [submitting]="!!submitting[editing.item.isin]"
+      (lotSubmit)="updateLot(editing.item, $event)" />
   </app-modal>
 }

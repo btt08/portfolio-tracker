@@ -11,16 +11,8 @@ import { LotItemRowData } from '../lot-item-row-data/lot-item-row-data';
 export class LotTable {
   private lotUtils = inject(LotUtilsService);
   item = input.required<IPortfolioItem>();
-  // onDeleteLot = output<ILot>();
-  // onEditLot = output<ILot>();
+  onEditLot = output<ILot>();
 
   activeLots = (lots: ILot[]) => this.lotUtils.activeLots(lots);
 
-  // editLot(lot: ILot) {
-  //   this.onEditLot.emit(lot);
-  // }
-
-  // deleteLot(lot: ILot) {
-  //   this.onDeleteLot.emit(lot);
-  // }
 }

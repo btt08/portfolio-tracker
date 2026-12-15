@@ -10,6 +10,7 @@ export const addPortfolioItem = asyncHandler((req: Request, res: Response) => {
   const lots: ILot[] = inputLots || [];
   const transactions: ITransaction[] = lots.map(lot => ({
     id: `${itemFields.isin}-buy-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    lotId: lot.id,
     date: lot.createdDate,
     type: 'buy',
     qty: lot.qtyRemaining,
@@ -53,6 +54,20 @@ export const addLotToItem = asyncHandler((req: Request, res: Response) => {
   const success = portfolioService.addLotToItem(isin as string, newLot);
   if (!success) {
     res.status(404).json({ success: false, message: `Item with ISIN ${isin} not found` });
+    return;
+  }
+  const portfolio = portfolioService.getPortfolio();
+  res.status(200).json({ success: true, data: portfolio });
+});
+
+export const updateLot = asyncHandler((req: Request, res: Response) => {
+  const { isin, lotId } = req.params;
+  const success = portfolioService.updateLot(isin as string, lotId as string, req.validated);
+  if (!success) {
+    res.status(404).json({
+      success: false,
+      message: `Lot with ID ${lotId} for item with ISIN ${isin} not found`,
+    });
     return;
   }
   const portfolio = portfolioService.getPortfolio();

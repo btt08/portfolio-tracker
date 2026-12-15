@@ -1,4 +1,12 @@
 <div class="add-lot-form">
+  @if (isEditing()) {
+    <button
+      class="advanced-toggle"
+      type="button"
+      (click)="advanced.update(value => !value)">
+      {{ advanced() ? 'Hide advanced fields' : 'Show advanced fields' }}
+    </button>
+  }
   <div class="form-fields">
     <label class="form-label">
       Date
@@ -31,12 +39,51 @@
         <input type="number" [formField]="lotForm.exchangeRate" step="any" />
       </label>
     }
-    <label class="form-label">
-      Total Cost
-      <input type="text" [value]="totalCost() | number: '1.2-2' : 'de-DE'" disabled />
-    </label>
+    @if (advanced() && isEditing()) {
+      <label class="form-label">
+        Total Cost
+        <input type="number" [formField]="lotForm.totalCost" step="any" />
+      </label>
+      <label class="form-label">
+        Transfer Date
+        <input type="date" [formField]="lotForm.transferDate" />
+      </label>
+      <label class="form-label">
+        Source ISIN
+        <input type="text" [formField]="lotForm.sourceIsin" />
+      </label>
+      <label class="form-label">
+        Source Lot ID
+        <input type="text" [formField]="lotForm.sourceLotId" />
+      </label>
+      <label class="form-label">
+        Operation Price/Unit
+        <input type="number" [formField]="lotForm.operationPPU" step="any" />
+      </label>
+      <label class="form-label">
+        Operation Amount
+        <input type="number" [formField]="lotForm.operationAmount" step="any" />
+      </label>
+      <label class="form-label checkbox-label">
+        Transfer Lot
+        <input type="checkbox" [formField]="lotForm.isTransfer" />
+      </label>
+    } @else {
+      <label class="form-label">
+        Total Cost
+        <input type="text" [value]="totalCost() | number: '1.2-2' : 'de-DE'" disabled />
+      </label>
+    }
     <button class="form-btn" (click)="submit()" [disabled]="!isValid() || submitting()">
-      {{ submitting() ? 'Adding...' : 'Add' }}
+      {{
+        submitting()
+          ? isEditing()
+            ? 'Saving...'
+            : 'Adding...'
+          : isEditing()
+            ? 'Save'
+            : 'Add'
+      }}
     </button>
   </div>
 </div>

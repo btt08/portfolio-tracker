@@ -103,6 +103,7 @@ export class PortfolioService {
     if (!item.transactions) item.transactions = [];
     const buyTxn: ITransaction = {
       id: `${isin}-buy-${Date.now()}`,
+      lotId: lot.id,
       date: lot.createdDate,
       type: 'buy',
       qty: lot.qtyRemaining,
@@ -114,6 +115,104 @@ export class PortfolioService {
       lotsConsumed: [],
     };
     item.transactions.push(buyTxn);
+
+    this.remapAndSave();
+    return true;
+  }
+
+  public updateLot(
+    isin: string,
+    lotId: string,
+    data: Omit<ILot, 'id'> & {
+      transferDate?: string | null;
+      sourceIsin?: string | null;
+      sourceLotId?: string | null;
+      operationPPU?: number | null;
+      operationAmount?: number | null;
+      isTransfer?: boolean | null;
+    }
+  ): boolean {
+    const item = this.rawPortfolio.find(i => i.isin === isin);
+    const lot = item?.lots.find(currentLot => currentLot.id === lotId);
+    if (!item || !lot) return false;
+
+    const previousLot = { ...lot };
+    const updatedLot: ILot = { ...lot, ...data, id: lot.id };
+    const optionalFields = [
+      'transferDate',
+      'sourceIsin',
+      'sourceLotId',
+      'operationPPU',
+      'operationAmount',
+      'isTransfer',
+    ] as const;
+    for (const field of optionalFields) {
+      if (data[field] === null) delete updatedLot[field];
+    }
+    Object.assign(lot, updatedLot);
+
+    const transactions = item.transactions ?? [];
+    let realizedPnlDelta = 0;
+    const consumedQty = transactions.reduce(
+      (total, transaction) =>
+        SafeMath.add(
+          total,
+          transaction.lotsConsumed
+            .filter(consumed => consumed.lotId === lotId)
+            .reduce((sum, consumed) => SafeMath.add(sum, consumed.qty), 0)
+        ),
+      0
+    );
+
+    for (const transaction of transactions) {
+      if (
+        transaction.type === 'buy' &&
+        (transaction.lotId === lotId ||
+          (!transaction.lotId &&
+            transaction.date === previousLot.createdDate &&
+            transaction.qty === previousLot.qtyRemaining + consumedQty))
+      ) {
+        transaction.lotId = lotId;
+        transaction.date = lot.createdDate;
+        transaction.qty = SafeMath.add(lot.qtyRemaining, consumedQty);
+        transaction.pricePerUnit = lot.costPerUnit;
+        transaction.commission = lot.commission;
+        transaction.costBasis = SafeMath.add(
+          lot.totalCost,
+          SafeMath.multiply(consumedQty, lot.costPerUnit)
+        );
+        break;
+      }
+    }
+
+    for (const transaction of transactions) {
+      const consumedLot = transaction.lotsConsumed.find(consumed => consumed.lotId === lotId);
+      if (!consumedLot) continue;
+
+      for (const consumed of transaction.lotsConsumed) {
+        const consumedSourceLot = item.lots.find(currentLot => currentLot.id === consumed.lotId);
+        if (consumedSourceLot) consumed.costPerUnit = consumedSourceLot.costPerUnit;
+      }
+      transaction.costBasis = transaction.lotsConsumed.reduce(
+        (total, consumed) =>
+          SafeMath.add(total, SafeMath.multiply(consumed.qty, consumed.costPerUnit)),
+        0
+      );
+
+      if (transaction.type === 'sell') {
+        const previousRealizedPnl = transaction.realizedPnl;
+        transaction.realizedPnl = SafeMath.subtract(
+          SafeMath.subtract(transaction.proceeds, transaction.costBasis),
+          transaction.commission
+        );
+        realizedPnlDelta = SafeMath.add(
+          realizedPnlDelta,
+          SafeMath.subtract(transaction.realizedPnl, previousRealizedPnl)
+        );
+      }
+    }
+
+    item.realizedPnl = SafeMath.add(item.realizedPnl || 0, realizedPnlDelta);
 
     this.remapAndSave();
     return true;

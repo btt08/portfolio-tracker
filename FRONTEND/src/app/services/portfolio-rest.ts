@@ -58,6 +58,20 @@ export class PortfolioRestService {
       .pipe(catchError(this.handleError));
   }
 
+  updateLot(isin: string, lot: ILot): Observable<IResponse> {
+    return this.http
+      .put<IResponse>(`${this.baseUrl}/${isin}/${encodeURIComponent(lot.id)}`, {
+        ...lot,
+        transferDate: lot.transferDate ?? null,
+        sourceIsin: lot.sourceIsin ?? null,
+        sourceLotId: lot.sourceLotId ?? null,
+        operationPPU: lot.operationPPU ?? null,
+        operationAmount: lot.operationAmount ?? null,
+        isTransfer: lot.isTransfer ?? null,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
   sellShares(
     isin: string,
     sell: { qtyToSell: number; sellPrice: number; commission: number }

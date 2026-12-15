@@ -71,6 +71,7 @@ export class SharesTable {
   reorderDraftChanged = output<string[]>();
 
   addModalItem = signal<IPortfolioItem | null>(null);
+  editingLot = signal<{ item: IPortfolioItem; lot: ILot } | null>(null);
   collapsedGroups = signal<Set<string>>(new Set());
   expandedItems = signal<Set<string>>(new Set());
   reorderDraft = signal<IPortfolioItem[]>([]);
@@ -217,6 +218,25 @@ export class SharesTable {
       },
       error: error => {
         console.error('Error adding lot:', error);
+        this.submitting[item.isin] = false;
+      },
+    });
+  }
+
+  openEditLot(item: IPortfolioItem, lot: ILot): void {
+    this.editingLot.set({ item, lot });
+  }
+
+  updateLot(item: IPortfolioItem, lot: ILot): void {
+    this.submitting[item.isin] = true;
+    this.portfolioService.updateLot(item.isin, lot).subscribe({
+      next: response => {
+        this.portfolioUpdated.emit(response.data);
+        this.submitting[item.isin] = false;
+        this.editingLot.set(null);
+      },
+      error: error => {
+        console.error('Error updating lot:', error);
         this.submitting[item.isin] = false;
       },
     });

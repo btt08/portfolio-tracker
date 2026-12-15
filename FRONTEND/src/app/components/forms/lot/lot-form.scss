@@ -1,2 +1,24 @@
 @use '@styles/colours.scss' as *;
 @use '@styles/_form-fields.scss' as *;
+
+.add-lot-form {
+  min-width: 0;
+  max-width: min(60rem, calc(95vw - 3rem));
+}
+
+.form-fields {
+  flex-wrap: wrap;
+}
+
+.advanced-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $accent;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  accent-color: $accent;
+}
