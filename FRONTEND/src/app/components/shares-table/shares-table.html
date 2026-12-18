@@ -3,6 +3,7 @@
     @if (groupByType()) {
       <app-group-header
         [group]="group"
+        [showFiscalPnl]="showFiscalPnl()"
         [isCollapsed]="isGroupCollapsed(group.type)"
         (onToggleVisibility)="toggleGroupVisibility(group.type)" />
     }
@@ -29,7 +30,11 @@
             <th
               [class.sortable]="!isReorderMode()"
               (click)="toggleSort('totalInvested')"
-              title="Total cost basis including commissions">
+              [title]="
+                showFiscalPnl()
+                  ? 'Fiscal cost basis including commissions'
+                  : 'Fund entry cost; fiscal cost for other assets'
+              ">
               Invested{{ sortIndicator('totalInvested') }}
             </th>
             <th
@@ -41,7 +46,11 @@
             <th
               [class.sortable]="!isReorderMode()"
               (click)="toggleSort('avgPrice')"
-              title="Avg cost/Share">
+              [title]="
+                showFiscalPnl()
+                  ? 'Fiscal average cost per share'
+                  : 'Fund entry cost per share; fiscal cost for other assets'
+              ">
               AC/Share{{ sortIndicator('avgPrice') }}
             </th>
             <th [class.sortable]="!isReorderMode()" (click)="toggleSort('prevPrice')">
@@ -65,13 +74,22 @@
             <th
               [class.sortable]="!isReorderMode()"
               (click)="toggleSort('totalChangeEUR')"
-              title="Total unrealized gain/loss in EUR">
-              Total (€) {{ sortIndicator('totalChangeEUR') }}
+              [title]="
+                showFiscalPnl()
+                  ? 'Fiscal unrealized gain/loss in EUR'
+                  : 'Fund gain/loss since entry; fiscal gain/loss for other assets'
+              ">
+              Total (€)
+              {{ sortIndicator('totalChangeEUR') }}
             </th>
             <th
               [class.sortable]="!isReorderMode()"
               (click)="toggleSort('totalChangePerc')"
-              title="Total unrealized gain/loss in percent">
+              [title]="
+                showFiscalPnl()
+                  ? 'Fiscal unrealized gain/loss in percent'
+                  : 'Fund gain/loss since entry; fiscal gain/loss for other assets'
+              ">
               Total (%){{ sortIndicator('totalChangePerc') }}
             </th>
           </tr>
@@ -91,6 +109,7 @@
               (dblclick)="!isReorderMode() && toggleExpand(item.isin)"
               app-item-row
               [item]="item"
+              [showFiscalPnl]="showFiscalPnl()"
               [fxRateToEur]="getItemExchangeRateToEur(item)"
               [reorderMode]="isReorderMode()"
               [(expandedItems)]="expandedItems"></tr>

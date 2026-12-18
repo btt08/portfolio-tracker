@@ -18,6 +18,15 @@
       (onRefreshData)="refreshData()" />
     <div class="content">
       <div class="content__toolbar">
+        <label
+          class="view-toggle fiscal-toggle"
+          title="Switch fund values between since-entry and fiscal cost basis">
+          <input
+            type="checkbox"
+            [checked]="showFiscalPnl()"
+            (change)="showFiscalPnl.set(!showFiscalPnl())" />
+          Show Fiscal PnL
+        </label>
         <button class="view-toggle" (click)="toggleGroupByType()">
           {{ groupByType() ? 'Simple View' : 'Group View' }}
         </button>
@@ -51,6 +60,7 @@
           [data]="portfolioData().items"
           [groupByType]="groupByType()"
           [isReorderMode]="isReorderMode()"
+          [showFiscalPnl]="showFiscalPnl()"
           (onAddItem)="showAddModal.set(true)"
           (reorderDraftChanged)="onReorderDraftChanged($event)"
           (portfolioUpdated)="onPortfolioUpdated($event)" />

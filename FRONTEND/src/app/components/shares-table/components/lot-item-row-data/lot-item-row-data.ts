@@ -14,6 +14,7 @@ export class LotItemRowData {
 
   currPrice = input.required<number>();
   lot = input.required<ILot>();
+  showEntry = input<boolean>(false);
   edit = output<ILot>();
 
   activeLots = (lots: ILot[]) => this.lotUtils.activeLots(lots);

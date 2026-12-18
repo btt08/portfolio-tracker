@@ -4,12 +4,17 @@
       <th>Date</th>
       <th>Qty</th>
       <th title="Currency">Curr</th>
-      <th title="Price per stock">Price</th>
+      <th title="Fiscal cost per share">Price</th>
       <th title="Commissions">Comm</th>
-      <th title="Total cost">Cost</th>
+      <th title="Remaining fiscal cost">Cost</th>
       <th title="Current value">Value</th>
-      <th title="Profit/Loss">P/L</th>
-      <th title="Profit/Loss (%)">P/L (%)</th>
+      @if (item().type.toLowerCase() === 'fund') {
+        <th title="PnL since entry in lot currency">Entry P/L</th>
+        <th title="PnL since entry (%)">Entry P/L (%)</th>
+      }
+      <th title="Fiscal PnL in lot currency">P/L</th>
+      <th title="Fiscal PnL (%)">P/L (%)</th>
+      <th>Actions</th>
     </tr>
   </thead>
   <tbody>
@@ -18,6 +23,7 @@
         app-lot-item-row-data
         [lot]="lot"
         [currPrice]="item().currPrice"
+        [showEntry]="item().type.toLowerCase() === 'fund'"
         (edit)="onEditLot.emit($event)"></tr>
     }
   </tbody>

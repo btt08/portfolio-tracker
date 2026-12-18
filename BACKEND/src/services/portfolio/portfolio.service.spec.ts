@@ -365,3 +365,163 @@ describe('PortfolioService updateLot', () => {
     ).toBe(false);
   });
 });
+
+describe('since-entry metrics', () => {
+  it('uses the entry amount for each transfer tranche and preserves fiscal results after a partial sale', () => {
+    const source = makeItem('SRC', [
+      makeLot('src-a', '2025-01-01', 5, 10),
+      makeLot('src-b', '2025-01-02', 5, 20),
+    ]);
+    const target = makeItem('TGT', []);
+    target.currPrice = 22;
+    const service = createService([source, target]);
+    expect(
+      service.transferBetweenFunds('SRC', {
+        date: '2025-02-01',
+        sourceQtySold: 10,
+        sourcePPU: 15,
+        sourceOpAmount: 150,
+        targetIsin: 'TGT',
+        targetQtyReceived: 10,
+        targetPPU: 15,
+        targetOpAmount: 150,
+      }).success
+    ).toBe(true);
+
+    let item = service.getPortfolio()!.items.find(i => i.isin === 'TGT')!;
+    expect(item.totalInvested).toBe(150);
+    expect(item.entryMetrics!.totalInvested).toBe(150);
+    expect(item.entryMetrics!.totalChangeEUR).toBe(70);
+    expect(item.lots[0].entryMetrics!.pnl).toBe(35);
+    expect(service.sellFromItem('TGT', '2025-03-01', 2, 22, 0).success).toBe(true);
+
+    item = service.getPortfolio()!.items.find(i => i.isin === 'TGT')!;
+    expect(item.totalInvested).toBe(130);
+    expect(item.entryMetrics!.totalInvested).toBe(120);
+    expect(item.entryMetrics!.totalChangeEUR).toBe(56);
+    expect(item.entryMetrics!.totalChangePerc).toBeCloseTo(46.6666667);
+    expect(item.realizedPnl).toBe(24);
+    expect(item.transactions.find(t => t.type === 'sell')!.costBasis).toBe(20);
+    expect(service.getRawPortfolio().find(i => i.isin === 'TGT')!.lots[0].operationAmount).toBe(75);
+  });
+
+  it('resets the entry basis on a chained transfer and handles an outgoing partial transfer', () => {
+    const a = makeItem('A', [makeLot('a', '2025-01-01', 10, 10)]);
+    const b = makeItem('B', []);
+    const c = makeItem('C', []);
+    b.currPrice = 18;
+    c.currPrice = 17;
+    const service = createService([a, b, c]);
+    service.transferBetweenFunds('A', {
+      date: '2025-02-01',
+      sourceQtySold: 10,
+      sourcePPU: 15,
+      sourceOpAmount: 150,
+      targetIsin: 'B',
+      targetQtyReceived: 10,
+      targetPPU: 15,
+      targetOpAmount: 150,
+    });
+    service.transferBetweenFunds('B', {
+      date: '2025-03-01',
+      sourceQtySold: 4,
+      sourcePPU: 20,
+      sourceOpAmount: 80,
+      targetIsin: 'C',
+      targetQtyReceived: 4,
+      targetPPU: 20,
+      targetOpAmount: 80,
+    });
+    const bMapped = service.getPortfolio()!.items.find(i => i.isin === 'B')!;
+    const cMapped = service.getPortfolio()!.items.find(i => i.isin === 'C')!;
+    expect(bMapped.entryMetrics!.totalInvested).toBe(90);
+    expect(cMapped.entryMetrics!.totalInvested).toBe(80);
+    expect(cMapped.entryMetrics!.totalChangeEUR).toBe(-12);
+    expect(cMapped.totalInvested).toBe(40);
+    expect(service.getPortfolio()!.summary.portfolioInvested).toBe(100);
+  });
+
+  it('includes purchase fees and weights mixed purchase and transfer lots', () => {
+    const source = makeItem('SRC', [makeLot('src', '2025-01-01', 10, 10)]);
+    const target = makeItem('TGT', []);
+    target.currPrice = 20;
+    const service = createService([source, target]);
+    const buy = makeLot('buy', '2025-01-02', 10, 10);
+    buy.commission = 10;
+    buy.totalCost = 110;
+    service.addLotToItem('TGT', buy);
+    service.transferBetweenFunds('SRC', {
+      date: '2025-02-01',
+      sourceQtySold: 10,
+      sourcePPU: 15,
+      sourceOpAmount: 150,
+      targetIsin: 'TGT',
+      targetQtyReceived: 10,
+      targetPPU: 15,
+      targetOpAmount: 150,
+    });
+    service.sellFromItem('TGT', '2025-03-01', 5, 20, 0);
+    const item = service.getPortfolio()!.items.find(i => i.isin === 'TGT')!;
+    expect(item.entryMetrics!.totalInvested).toBe(205);
+    expect(item.entryMetrics!.totalChangeEUR).toBe(95);
+    expect(item.entryMetrics!.totalChangePerc).toBeCloseTo((95 / 205) * 100);
+  });
+
+  it('marks missing or ambiguous historical entry details unavailable without changing fiscal data', () => {
+    const lot = {
+      ...makeLot('TGT-transfer-old', '2025-01-01', 5, 10),
+      isTransfer: true,
+      operationPPU: 20,
+    };
+    const target = makeItem('TGT', [lot]);
+    target.currPrice = 18;
+    const service = createService([target]);
+    const item = service.getPortfolio()!.items[0];
+    expect(item.entryMetrics).toBeNull();
+    expect(item.lots[0].entryMetrics).toBeNull();
+    expect(item.totalChangeEUR).toBe(40);
+    expect(service.getRawPortfolio()[0].lots[0]).not.toHaveProperty('entryMetrics');
+  });
+
+  it('distinguishes identical transfers made on the same day', () => {
+    const source = makeItem('SRC', [makeLot('src', '2025-01-01', 10, 10)]);
+    const target = makeItem('TGT', []);
+    const service = createService([source, target]);
+    const data = {
+      date: '2025-02-01',
+      sourceQtySold: 2,
+      sourcePPU: 15,
+      sourceOpAmount: 30,
+      targetIsin: 'TGT',
+      targetQtyReceived: 2,
+      targetPPU: 15,
+      targetOpAmount: 30,
+    };
+    service.transferBetweenFunds('SRC', data);
+    service.transferBetweenFunds('SRC', data);
+    const item = service.getPortfolio()!.items.find(i => i.isin === 'TGT')!;
+    expect(item.entryMetrics!.totalInvested).toBe(60);
+    expect(item.lots.every(lot => lot.entryMetrics !== null)).toBe(true);
+    expect(item.transactions[0].transferBreakdown![0].targetLotId).toBe(item.lots[0].id);
+  });
+
+  it('uses the recorded entry cost per share if the lot quantity is manually corrected', () => {
+    const source = makeItem('SRC', [makeLot('src', '2025-01-01', 10, 10)]);
+    const service = createService([source, makeItem('TGT', [])]);
+    service.transferBetweenFunds('SRC', {
+      date: '2025-02-01',
+      sourceQtySold: 2,
+      sourcePPU: 15,
+      sourceOpAmount: 30,
+      targetIsin: 'TGT',
+      targetQtyReceived: 2,
+      targetPPU: 15,
+      targetOpAmount: 30,
+    });
+    const lot = service.getRawPortfolio().find(i => i.isin === 'TGT')!.lots[0];
+    service.updateLot('TGT', lot.id, { ...lot, qtyRemaining: 2.01, totalCost: 20.1 });
+    expect(
+      service.getPortfolio()!.items.find(i => i.isin === 'TGT')!.entryMetrics!.totalInvested
+    ).toBeCloseTo(30.15);
+  });
+});

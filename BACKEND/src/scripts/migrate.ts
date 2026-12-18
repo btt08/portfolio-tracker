@@ -192,6 +192,7 @@ function replaceTransferLots(pair: TransferPair): { ok: boolean; reason?: string
 
     transferBreakdown.push({
       sourceLotId: tranche.sourceLotId,
+      targetLotId: newLot.id,
       sourceCreatedDate: tranche.sourceCreatedDate,
       sourceCostPerUnit: tranche.sourceCostPerUnit,
       consumedQty: tranche.consumedQty,

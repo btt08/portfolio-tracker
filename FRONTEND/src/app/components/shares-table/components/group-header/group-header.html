@@ -11,9 +11,17 @@
       </span>
     </span>
     <span class="group-summary__item">
-      <span class="group-summary__item--label">Invested:</span>
+      <span
+        class="group-summary__item--label"
+        [title]="!showFiscalFund(group().type) ? 'Since-entry basis' : 'Fiscal basis'"
+        >Invested:</span
+      >
       <span class="group-summary__item--value">
-        {{ group().invested | number: '1.2-2' : 'de-DE' }}€
+        {{
+          group().invested === null
+            ? 'N/A'
+            : (group().invested | number: '1.2-2' : 'de-DE') + '€'
+        }}
       </span>
     </span>
     <span class="group-summary__item">
@@ -39,7 +47,11 @@
     </span>
 
     <span class="group-summary__item">
-      <span class="group-summary__item--label">Total:</span>
+      <span
+        class="group-summary__item--label"
+        [title]="!showFiscalFund(group().type) ? 'Since-entry PnL' : 'Fiscal PnL'"
+        >Total:</span
+      >
       <span class="group-summary__item--value">
         <span
           [class.positive]="isPositive(group().totalChangeEUR)"

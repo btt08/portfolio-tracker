@@ -487,6 +487,7 @@ export class PortfolioService {
       targetItem.lots.push(newTransferLot);
       transferBreakdown.push({
         sourceLotId: tranche.sourceLotId,
+        targetLotId: newTransferLot.id,
         sourceCreatedDate: tranche.sourceCreatedDate,
         sourceCostPerUnit: tranche.sourceCostPerUnit,
         consumedQty: tranche.consumedQty,

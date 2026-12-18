@@ -1,6 +1,7 @@
 import configService from '../config.service';
 import currencyService from '../currency/currency.service';
 import { SafeMath } from '../safe-math/safe-math.service';
+import { entryCostForLot } from './entry-basis.service';
 import {
   IPortfolio,
   IPortfolioItem,
@@ -62,13 +63,32 @@ export class PortfolioMapperService {
     const normalizedCurrPrice = SafeMath.divide(stored.currPrice || 0, priceUnit);
     const normalizedPrevPrice = SafeMath.divide(stored.prevPrice || 0, priceUnit);
 
-    // Single pass over lots
+    // Keep display-only entry metrics separate from the fiscal totals below.
     let numShares = 0;
     let totalInvested = 0;
     let totalWithoutExchRate = 0;
     let marketValue = 0;
     let prevMarketValue = 0;
     let unrealizedPnl = 0;
+    let entryInvested = 0;
+    let entryWithoutExchangeRate = 0;
+    let entryAvailable = true;
+    const lots = stored.lots.map(lot => {
+      const entryCost = lot.qtyRemaining > 0 ? entryCostForLot(lot, stored) : null;
+      if (lot.qtyRemaining > 0 && entryCost === null) entryAvailable = false;
+      if (entryCost === null) return { ...lot, entryMetrics: null };
+      const lotValue = SafeMath.multiply(lot.qtyRemaining, normalizedCurrPrice);
+      const pnl = SafeMath.subtract(lotValue, entryCost);
+      entryInvested = SafeMath.add(
+        entryInvested,
+        SafeMath.multiply(entryCost, lot.exchangeRate || 1)
+      );
+      entryWithoutExchangeRate = SafeMath.add(entryWithoutExchangeRate, entryCost);
+      return {
+        ...lot,
+        entryMetrics: { cost: entryCost, pnl, pnlPerc: entryCost ? (pnl / entryCost) * 100 : 0 },
+      };
+    });
 
     for (const lot of stored.lots) {
       if (lot.qtyRemaining <= 0) continue;
@@ -115,13 +135,21 @@ export class PortfolioMapperService {
       dailyChangePerc: this.calcPercChange(prevMarketValue, marketValue),
       totalChangeEUR: SafeMath.subtract(marketValue, totalInvested),
       totalChangePerc: this.calcPercChange(totalInvested, marketValue),
-      lots: stored.lots,
+      lots,
       realizedPnl,
       unrealizedPnl,
       totalPnl: SafeMath.add(realizedPnl, unrealizedPnl),
       transactions: stored.transactions || [],
       portfolioPerc: 0,
       isExcluded: this.excludedIsins.includes(stored.isin),
+      entryMetrics: entryAvailable
+        ? {
+            totalInvested: entryInvested,
+            avgPrice: numShares ? SafeMath.divide(entryWithoutExchangeRate, numShares) : 0,
+            totalChangeEUR: SafeMath.subtract(marketValue, entryInvested),
+            totalChangePerc: this.calcPercChange(entryInvested, marketValue),
+          }
+        : null,
     };
   }
 

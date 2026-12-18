@@ -106,6 +106,7 @@ const TransactionSchema = z.object({
     .array(
       z.object({
         sourceLotId: z.string(),
+        targetLotId: z.string().optional(),
         sourceCreatedDate: z.string(),
         sourceCostPerUnit: z.number(),
         consumedQty: z.number(),

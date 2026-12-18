@@ -15,7 +15,7 @@ import {
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
 import { PortfolioRestService } from '@services/portfolio-rest';
-import { PortfolioUtilsService } from 'app/utils/portfolio.utils';
+import { compareItems, PortfolioUtilsService } from 'app/utils/portfolio.utils';
 import { ICurrency } from 'app/interfaces/currency.interface';
 import {
   IGroupedPortfolioItem,
@@ -66,6 +66,7 @@ export class SharesTable {
   data = input.required<IPortfolioItem[]>();
   groupByType = input<boolean>(false);
   isReorderMode = input<boolean>(false);
+  showFiscalPnl = input<boolean>(false);
   onAddItem = output<void>();
   portfolioUpdated = output<IPortfolio>();
   reorderDraftChanged = output<string[]>();
@@ -85,23 +86,14 @@ export class SharesTable {
     const key = this.sortKey();
     if (!key) return items;
     const dir = this.sortDir();
-    return items.sort((a, b) => {
-      const aVal = a[key];
-      const bVal = b[key];
-      if (typeof aVal === 'number' && typeof bVal === 'number') {
-        return dir === 'asc' ? aVal - bVal : bVal - aVal;
-      }
-      const aStr = String(aVal ?? '');
-      const bStr = String(bVal ?? '');
-      return dir === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
-    });
+    return items.sort((a, b) => compareItems(a, b, key, dir, this.showFiscalPnl()));
   });
 
   groupedData = computed<IGroupedPortfolioItem[]>(() => {
     const items = this.data();
     const key = this.sortKey();
     const dir = this.sortDir();
-    return this.portfolioUtils.mapItemsToGroups(items, key, dir);
+    return this.portfolioUtils.mapItemsToGroups(items, key, dir, this.showFiscalPnl());
   });
 
   displayGroups = computed<IGroupedPortfolioItem[]>(() => {
