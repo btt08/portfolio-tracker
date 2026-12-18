@@ -5,8 +5,8 @@ import loggerService from './services/logger.service';
 
 const { port } = configService.serverConfig;
 
-const server = app.listen(port, () => {
-  loggerService.info(`Server is running on port ${port}`);
+const server = app.listen(port, '127.0.0.1', () => {
+  loggerService.info(`Server is running on 127.0.0.1:${port}`);
 });
 
 const shutdown = () => {

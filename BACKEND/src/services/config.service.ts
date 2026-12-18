@@ -28,7 +28,7 @@ export class ConfigService {
       exchangeRateComissionPerc: 0.3, // 0.3% commission for currency conversion
       puppeteer: {
         headless: true,
-        args: ['--start-maximized'],
+        args: ['--start-maximized', '--disable-blink-features=AutomationControlled'],
       },
       server: {
         port: parseInt(process.env.PORT || '3000', 10),

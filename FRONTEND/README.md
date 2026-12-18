@@ -1,5 +1,10 @@
 # PortfolioFrontend
 
+The development frontend uses `http://127.0.0.1:3000` for the local backend and
+adds its required `X-Portfolio-Client` header automatically. Run the frontend at
+`http://localhost:4200` or `http://127.0.0.1:4200`. See `BACKEND/README.md` for
+the local-only security boundaries and requirements before any web deployment.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.2.
 
 ## Development server
