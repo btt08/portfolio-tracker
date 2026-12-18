@@ -34,7 +34,7 @@ export class PortfolioRestService {
   }
 
   refreshPortfolio(): Observable<IPortfolio> {
-    return this.http.get<IResponse>(`${this.baseUrl}/refresh`).pipe(
+    return this.http.post<IResponse>(`${this.baseUrl}/refresh`, {}).pipe(
       map(response => response.data),
       catchError(this.handleError)
     );

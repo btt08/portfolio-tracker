@@ -27,7 +27,7 @@ import {
 const router = Router();
 
 router.get('/', getPortfolio);
-router.get('/refresh', refreshPortfolioPrices);
+router.post('/refresh', refreshPortfolioPrices);
 router.get('/export', exportPortfolio);
 router.get('/ids', getPortfolioIds);
 
