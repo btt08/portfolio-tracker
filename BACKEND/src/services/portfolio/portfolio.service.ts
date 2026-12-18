@@ -186,10 +186,31 @@ export class PortfolioService {
     return { item };
   }
 
-  private getAvailableQty(item: IStoredPortfolioItem): IAvailableQty {
-    const activeLots = item.lots.filter(l => l.qtyRemaining > 0);
+  private getAvailableQty(item: IStoredPortfolioItem, date: string): IAvailableQty {
+    const operationDay = new Date(date).toISOString().slice(0, 10);
+    const activeLots = item.lots.filter(l => {
+      if (l.qtyRemaining <= 0) return false;
+      const acquired = l.transferDate || l.createdDate;
+      if (!Number.isFinite(Date.parse(acquired)))
+        throw new Error(`Invalid arrival date for lot ${l.id}`);
+      return new Date(acquired).toISOString().slice(0, 10) <= operationDay;
+    });
     const totalAvailable = activeLots.reduce((sum, l) => SafeMath.add(sum, l.qtyRemaining), 0);
     return { activeLots, totalAvailable };
+  }
+
+  private validateDisposalDate(item: IStoredPortfolioItem, date: string): string | null {
+    if (!Number.isFinite(Date.parse(date))) return 'Invalid transaction date';
+    const day = new Date(date).toISOString().slice(0, 10);
+    for (const transaction of item.transactions || []) {
+      if (transaction.type !== 'sell' && transaction.type !== 'transfer_out') continue;
+      if (!Number.isFinite(Date.parse(transaction.date)))
+        return 'Existing disposal has an invalid date';
+      if (new Date(transaction.date).toISOString().slice(0, 10) > day) {
+        return 'Cannot add an earlier transaction after a later disposal; historical replay is required';
+      }
+    }
+    return null;
   }
 
   private ensureUniqueTxnId(item: IStoredPortfolioItem, baseId: string): string {
@@ -224,7 +245,9 @@ export class PortfolioService {
     if ('error' in lookup) return { success: false, message: lookup.error };
     const item = lookup.item;
 
-    const { activeLots, totalAvailable } = this.getAvailableQty(item);
+    const dateError = this.validateDisposalDate(item, date);
+    if (dateError) return { success: false, message: dateError };
+    const { activeLots, totalAvailable } = this.getAvailableQty(item, date);
     if (totalAvailable < qtyToSell) {
       return {
         success: false,
@@ -304,7 +327,11 @@ export class PortfolioService {
     if ('error' in targetLookup) return { success: false, message: 'Target item not found' };
     const targetItem = targetLookup.item;
 
-    const { activeLots, totalAvailable } = this.getAvailableQty(sourceItem);
+    const sourceDateError = this.validateDisposalDate(sourceItem, date);
+    if (sourceDateError) return { success: false, message: sourceDateError };
+    const targetDateError = this.validateDisposalDate(targetItem, date);
+    if (targetDateError) return { success: false, message: `Target: ${targetDateError}` };
+    const { activeLots, totalAvailable } = this.getAvailableQty(sourceItem, date);
     if (totalAvailable < sourceQtySold) {
       return {
         success: false,

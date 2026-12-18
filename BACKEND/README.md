@@ -53,6 +53,12 @@ lots retain that date; their arrival date must not replace it for FIFO ordering.
 retain the stored lot order. Invalid active-lot acquisition dates fail before any lot is
 consumed.
 
+A sale or outgoing transfer can only consume lots that had already arrived in the fund
+on the transaction date. A backdated sale or transfer is rejected if the source has a
+later recorded disposal; backdated incoming transfers are also rejected if the target has
+a later disposal. Such changes require replaying history rather than using today's lot
+balances. Same-day operations retain their recorded order.
+
 The existing `migrate` script is not a FIFO replay and must not be used to repair
 transactions that were already consumed or transferred onward. For the limited case of
 the latest day's outgoing transfers from an EUR fund, `repair-fifo` produces a **new**
