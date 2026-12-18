@@ -5,6 +5,19 @@
 <td>{{ lot().commission | number: '1.2-2' : 'de-DE' }}</td>
 <td>{{ lot().totalCost | number: '1.2-2' : 'de-DE' }}</td>
 <td>{{ lotCurrentValue(lot()) | number: '1.2-2' : 'de-DE' }}</td>
+@if (showEntry()) {
+  @if (lot().entryMetrics; as entry) {
+    <td [class.positive]="entry.pnl >= 0" [class.negative]="entry.pnl < 0">
+      {{ entry.pnl | number: '1.2-2' : 'de-DE' }}
+    </td>
+    <td [class.positive]="entry.pnlPerc >= 0" [class.negative]="entry.pnlPerc < 0">
+      {{ entry.pnlPerc | number: '1.2-2' : 'de-DE' }}%
+    </td>
+  } @else {
+    <td title="Entry cost unavailable">N/A</td>
+    <td title="Entry cost unavailable">N/A</td>
+  }
+}
 <td [class.positive]="lotPnl(lot()) >= 0" [class.negative]="lotPnl(lot()) < 0">
   {{ lotPnl(lot()) | number: '1.2-2' : 'de-DE' }}
 </td>

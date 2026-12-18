@@ -14,14 +14,22 @@ export class GroupHeader {
   private utils = inject(UtilsService);
   group = input.required<IGroupedPortfolioItem>();
   isCollapsed = input<boolean>(false);
+  showFiscalPnl = input<boolean>(false);
   onToggleVisibility = output<void>();
 
-  isPositive(value: number): boolean {
-    return value > 0;
+  isPositive(value: number | null | undefined): boolean {
+    return (value ?? 0) > 0;
   }
 
-  formatNumber(value: number): string {
+  formatNumber(value: number | null | undefined): string {
+    if (value === null || value === undefined) {
+      return 'N/A';
+    }
     return this.utils.formatNumber(value);
+  }
+
+  showFiscalFund(type: string): boolean {
+    return this.showFiscalPnl() && type.toLowerCase() === 'fund';
   }
 
   toggleVisibility(): void {

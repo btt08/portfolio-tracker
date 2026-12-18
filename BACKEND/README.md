@@ -18,6 +18,24 @@ The transfer workflow now separates fiscal values from operational values.
 
 Operational values must never drive fiscal PnL calculations.
 
+## Since-entry performance
+
+The portfolio response also includes `entryMetrics` for each item and active lot. These
+are display-only calculations and do not replace fiscal costs, sales, realized PnL, or the
+portfolio summary. For purchases, remaining entry cost includes the original purchase cost
+and fees when a linked buy transaction is available. For transfers, the destination
+tranche's original operation amount divided by its original quantity gives the entry cost
+per share; this is multiplied by the currently held quantity. Multiple active lots are
+combined by summing their costs and market values before calculating the percentage.
+
+New transfer breakdowns link each tranche to its destination lot with `targetLotId`.
+Older transfers are matched using their date, source, source lot and operation amount;
+no data migration is required. If the match is missing or ambiguous, the affected entry
+metrics are `null` rather than estimated from fiscal cost. Non-EUR transfer entry metrics
+are also unavailable because the existing inherited exchange rate is the fiscal rate, not
+necessarily the exchange rate at transfer entry. Lot PnL is in the lot currency; item
+totals use EUR. JSON exports remain raw portfolio data and CSV columns remain fiscal.
+
 ## Transfer API compatibility
 
 Canonical fields for transfer payload:

@@ -21,6 +21,7 @@
     &__toolbar {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 0.5rem;
     }
 
@@ -74,6 +75,19 @@
     &--negative {
       border-color: $negative;
       color: $negative;
+    }
+  }
+
+  .fiscal-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+
+    input {
+      margin: 0;
+      accent-color: $accent;
+      cursor: pointer;
     }
   }
 }

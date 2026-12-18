@@ -13,6 +13,7 @@ export interface ILot {
   operationPPU?: number;
   operationAmount?: number;
   isTransfer?: boolean;
+  entryMetrics?: { cost: number; pnl: number; pnlPerc: number } | null;
 }
 
 export interface ILotConsumed {
@@ -40,6 +41,7 @@ export interface ITransaction {
 
 export interface ITransferBreakdown {
   sourceLotId: string;
+  targetLotId?: string;
   sourceCreatedDate: string;
   sourceCostPerUnit: number;
   consumedQty: number;
@@ -72,6 +74,12 @@ export interface IPortfolioItem {
   transactions: ITransaction[];
   portfolioPerc: number;
   isExcluded: boolean;
+  entryMetrics: {
+    totalInvested: number;
+    avgPrice: number;
+    totalChangeEUR: number;
+    totalChangePerc: number;
+  } | null;
 }
 
 export interface IPortfolioSummary {
@@ -95,12 +103,12 @@ export interface IGroupedPortfolioItem {
   items: IPortfolioItem[];
   hide: boolean;
   weight: number;
-  invested: number;
+  invested: number | null;
   marketValue: number;
   dailyChangeEUR: number;
   dailyChangePerc: number;
-  totalChangeEUR: number;
-  totalChangePerc: number;
+  totalChangeEUR: number | null;
+  totalChangePerc: number | null;
 }
 
 export interface IResponse {

@@ -21,9 +21,15 @@
   <td>{{ item().portfolioPerc | number: '1.2-2' : 'de-DE' }}%</td>
 }
 <td>{{ item().numShares | number: '1.2-2' : 'de-DE' }}</td>
-<td>{{ item().totalInvested | number: '1.2-2' : 'de-DE' }}</td>
+@let invested = displayMetric(item(), 'totalInvested', showFiscalPnl());
+@let average = displayMetric(item(), 'avgPrice', showFiscalPnl());
+@let pnl = displayMetric(item(), 'totalChangeEUR', showFiscalPnl());
+@let pnlPerc = displayMetric(item(), 'totalChangePerc', showFiscalPnl());
+<td [title]="invested === null ? 'Entry cost unavailable for one or more lots' : ''">
+  {{ invested === null ? 'N/A' : (invested | number: '1.2-2' : 'de-DE') }}
+</td>
 <td>{{ item().marketValue | number: '1.2-2' : 'de-DE' }}</td>
-<td>{{ avgPriceEur() | number: '1.2-2' : 'de-DE' }}</td>
+<td>{{ average === null ? 'N/A' : (average | number: '1.2-2' : 'de-DE') }}</td>
 <td>{{ toEur(item().prevPrice) | number: '1.2-3' : 'de-DE' }}</td>
 <td>{{ toEur(item().currPrice) | number: '1.2-3' : 'de-DE' }}</td>
 <td
@@ -37,12 +43,12 @@
   {{ item().dailyChangePerc | number: '1.2-2' : 'de-DE' }}%
 </td>
 <td
-  [class.positive]="item().totalChangeEUR >= 0"
-  [class.negative]="item().totalChangeEUR < 0">
-  {{ item().totalChangeEUR | number: '1.2-2' : 'de-DE' }}
+  [class.positive]="pnl !== null && pnl >= 0"
+  [class.negative]="pnl !== null && pnl < 0">
+  {{ pnl === null ? 'N/A' : (pnl | number: '1.2-2' : 'de-DE') }}
 </td>
 <td
-  [class.positive]="item().totalChangePerc >= 0"
-  [class.negative]="item().totalChangePerc < 0">
-  {{ item().totalChangePerc | number: '1.2-2' : 'de-DE' }}%
+  [class.positive]="pnlPerc !== null && pnlPerc >= 0"
+  [class.negative]="pnlPerc !== null && pnlPerc < 0">
+  {{ pnlPerc === null ? 'N/A' : (pnlPerc | number: '1.2-2' : 'de-DE') + '%' }}
 </td>

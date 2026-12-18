@@ -2,6 +2,7 @@ import { Component, input, model } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { IPortfolioItem } from 'app/interfaces/portfolio.interface';
 import { Toggle } from 'app/components/buttons/toggle/toggle';
+import { displayMetric } from 'app/utils/portfolio.utils';
 
 @Component({
   selector: '[app-item-row]',
@@ -14,14 +15,11 @@ export class ItemRow {
   fxRateToEur = input<number>(1);
   expandedItems = model.required<Set<string>>();
   reorderMode = input<boolean>(false);
+  showFiscalPnl = input<boolean>(false);
+  displayMetric = displayMetric;
 
   toEur(value: number): number {
     return value * this.fxRateToEur();
-  }
-
-  avgPriceEur(): number {
-    const { numShares, totalInvested } = this.item();
-    return numShares > 0 ? totalInvested / numShares : 0;
   }
 
   toggleExpand(isin: string): void {
