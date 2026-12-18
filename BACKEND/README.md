@@ -46,6 +46,33 @@ Behavior:
   - Sum of destination tranche qty equals `transfer_in.qty`.
   - Sum of destination fiscal cost equals total fiscal cost consumed in source.
 
+## Repairing FIFO transfer selection
+
+Sales and transfers select lots by their original fiscal acquisition date. Transferred
+lots retain that date; their arrival date must not replace it for FIFO ordering. Ties
+retain the stored lot order. Invalid active-lot acquisition dates fail before any lot is
+consumed.
+
+The existing `migrate` script is not a FIFO replay and must not be used to repair
+transactions that were already consumed or transferred onward. For the limited case of
+the latest day's outgoing transfers from an EUR fund, `repair-fifo` produces a **new**
+reconstructed JSON file without modifying the input:
+
+```bash
+npm run repair-fifo -- <input.json> <new-output.json> <source-isin> <YYYY-MM-DD>
+```
+
+It restores the selected consumptions, reapplies them in fiscal FIFO order, rebuilds
+unconsumed destination tranches, and verifies share quantities and aggregate fiscal cost.
+It requires unambiguous linked transfers and refuses later source transactions, same-day
+source sales, later or same-day destination disposals, non-EUR source lots, missing
+history, and inconsistent balances. Those cases require a more complete audited replay.
+The output file must not already exist. Review it and compare with broker statements
+before use; this tool does not automatically replace live data. Stop the backend before
+replacing its portfolio file, otherwise the running server can overwrite changes from
+memory. Keep an independent backup and confirm the printed input hash still matches the
+live file before replacement.
+
 ## Tests
 
 Transfer coverage was added in:
