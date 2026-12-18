@@ -8,6 +8,7 @@
     "start": "node dist/server.js",
     "dev": "nodemon src/server.ts",
     "migrate": "ts-node src/scripts/migrate.ts",
+    "repair-fifo": "ts-node src/scripts/repair-fifo.ts",
     "lint": "eslint 'src/**/*.ts'",
     "test": "vitest run src"
   },

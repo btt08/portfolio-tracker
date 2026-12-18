@@ -44,6 +44,113 @@ function createService(items: IStoredPortfolioItem[]): PortfolioService {
 }
 
 describe('PortfolioService transferBetweenFunds', () => {
+  it('uses the inherited acquisition date for FIFO, regardless of lot insertion order', () => {
+    const newer = makeLot('newer', '2025-12-03', 4, 20);
+    const transferred = {
+      ...makeLot('older-transfer', '2025-07-04', 5, 10),
+      transferDate: '2025-12-12',
+      isTransfer: true,
+    };
+    const service = createService([makeItem('SRC', [newer, transferred]), makeItem('TGT', [])]);
+    const result = service.transferBetweenFunds('SRC', {
+      date: '2026-01-01',
+      sourceQtySold: 6,
+      sourcePPU: 15,
+      sourceOpAmount: 90,
+      targetIsin: 'TGT',
+      targetQtyReceived: 6,
+      targetPPU: 15,
+      targetOpAmount: 90,
+    });
+    expect(result.success).toBe(true);
+    const out = service.getRawPortfolio().find(i => i.isin === 'SRC')!.transactions[0];
+    expect(out.lotsConsumed.map(c => [c.lotId, c.qty])).toEqual([
+      ['older-transfer', 5],
+      ['newer', 1],
+    ]);
+    expect(out.costBasis).toBe(70);
+  });
+
+  it('uses inherited fiscal dates for sales as well as transfers', () => {
+    const newer = makeLot('newer', '2025-12-03', 4, 20);
+    const transferred = {
+      ...makeLot('older-transfer', '2025-07-04', 5, 10),
+      transferDate: '2025-12-12',
+      isTransfer: true,
+    };
+    const service = createService([makeItem('SRC', [newer, transferred])]);
+    expect(service.sellFromItem('SRC', '2026-01-01', 6, 25, 0).success).toBe(true);
+    const sell = service.getRawPortfolio()[0].transactions[0];
+    expect(sell.lotsConsumed.map(c => [c.lotId, c.qty])).toEqual([
+      ['older-transfer', 5],
+      ['newer', 1],
+    ]);
+    expect(sell.costBasis).toBe(70);
+    expect(sell.realizedPnl).toBe(80);
+  });
+
+  it('does not consume shares transferred into the fund after the disposal date', () => {
+    const purchase = makeLot('purchase', '2025-11-01', 2, 20);
+    const futureTransfer = {
+      ...makeLot('future-transfer', '2025-07-04', 5, 10),
+      transferDate: '2025-12-12',
+      isTransfer: true,
+    };
+    const service = createService([makeItem('SRC', [purchase, futureTransfer])]);
+    expect(service.sellFromItem('SRC', '2025-12-01', 2, 25, 0).success).toBe(true);
+    expect(service.getRawPortfolio()[0].transactions[0].lotsConsumed.map(c => c.lotId)).toEqual([
+      'purchase',
+    ]);
+    expect(service.sellFromItem('SRC', '2025-12-01', 1, 25, 0).success).toBe(false);
+    expect(service.getRawPortfolio()[0].lots[1].qtyRemaining).toBe(5);
+  });
+
+  it('rejects backdated sales or transfers that would invalidate later disposals', () => {
+    const service = createService([
+      makeItem('SRC', [makeLot('source', '2025-01-01', 10, 10)]),
+      makeItem('TGT', []),
+    ]);
+    expect(service.sellFromItem('SRC', '2025-03-01', 1, 12, 0).success).toBe(true);
+    const before = JSON.stringify(service.getRawPortfolio());
+    expect(service.sellFromItem('SRC', '2025-02-01', 1, 12, 0).message).toContain(
+      'historical replay'
+    );
+    expect(
+      service.transferBetweenFunds('SRC', {
+        date: '2025-02-01',
+        sourceQtySold: 1,
+        sourcePPU: 12,
+        sourceOpAmount: 12,
+        targetIsin: 'TGT',
+        targetQtyReceived: 1,
+        targetPPU: 12,
+        targetOpAmount: 12,
+      }).message
+    ).toContain('historical replay');
+    expect(JSON.stringify(service.getRawPortfolio())).toBe(before);
+  });
+
+  it('rejects a backdated incoming transfer if the target has a later disposal', () => {
+    const service = createService([
+      makeItem('SRC', [makeLot('source', '2025-01-01', 5, 10)]),
+      makeItem('TGT', [makeLot('target', '2025-01-01', 5, 10)]),
+    ]);
+    expect(service.sellFromItem('TGT', '2025-03-01', 1, 12, 0).success).toBe(true);
+    const before = JSON.stringify(service.getRawPortfolio());
+    const result = service.transferBetweenFunds('SRC', {
+      date: '2025-02-01',
+      sourceQtySold: 1,
+      sourcePPU: 12,
+      sourceOpAmount: 12,
+      targetIsin: 'TGT',
+      targetQtyReceived: 1,
+      targetPPU: 12,
+      targetOpAmount: 12,
+    });
+    expect(result.message).toContain('Target:');
+    expect(JSON.stringify(service.getRawPortfolio())).toBe(before);
+  });
+
   it('handles simple transfer from one source lot', () => {
     const source = makeItem('SRC', [makeLot('src-1', '2025-01-01', 10, 10)]);
     const target = makeItem('TGT', []);

@@ -53,6 +53,34 @@ describe('LotService', () => {
       service.matchLots(lots, 0, callback);
       expect(callback).not.toHaveBeenCalled();
     });
+
+    it('matches inherited fiscal dates before newer purchases without reordering stored lots', () => {
+      const recent = { ...makeLot('recent', 4), createdDate: '2025-12-03' };
+      const transferred = {
+        ...makeLot('transfer', 5),
+        createdDate: '2025-07-04',
+        transferDate: '2025-12-12',
+      };
+      const lots = [recent, transferred];
+      const matches: string[] = [];
+      service.matchLots(lots, 6, (_, lot) => matches.push(lot.id));
+      expect(matches).toEqual(['transfer', 'recent']);
+      expect(lots.map(lot => lot.id)).toEqual(['recent', 'transfer']);
+    });
+
+    it('keeps the existing order for identical fiscal acquisition dates', () => {
+      const lots = [makeLot('first', 2), makeLot('second', 2)];
+      const matches: string[] = [];
+      service.matchLots(lots, 3, (_, lot) => matches.push(lot.id));
+      expect(matches).toEqual(['first', 'second']);
+    });
+
+    it('fails before consuming any lots when an active lot has an invalid date', () => {
+      const lots = [makeLot('valid', 2), { ...makeLot('invalid', 2), createdDate: 'invalid' }];
+      const callback = vi.fn();
+      expect(() => service.matchLots(lots, 1, callback)).toThrow('Invalid fiscal acquisition date');
+      expect(callback).not.toHaveBeenCalled();
+    });
   });
 
   describe('prorateFee', () => {
