@@ -2,7 +2,7 @@
 @use '@styles/colours.scss' as *;
 
 td {
-  font-size: 0.875rem;
+  font-size: var(--font-size-body);
   text-align: center;
 }
 

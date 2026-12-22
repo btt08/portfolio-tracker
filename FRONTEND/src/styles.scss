@@ -6,8 +6,75 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-size: 16px;
+}
+
+:root {
+  --font-size-body: 0.875rem;
+  --font-size-control: 0.8rem;
+  --font-size-label: 0.7rem;
+  --font-size-label-xl: 0.9rem;
+  --font-size-caption: 0.75rem;
+  --font-size-heading: 1rem;
+  --control-height: 1.75rem;
+  --control-width: 8.125rem;
+  --control-padding: 0.3rem 0.4rem;
   font-family: 'Roboto', sans-serif;
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+}
+
+:where(button) {
+  min-height: var(--control-height);
+  font-size: var(--font-size-control);
+  line-height: 1.25;
+}
+
+:where(
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not(
+      [type='hidden']
+    ),
+  select,
+  textarea
+) {
+  padding: var(--control-padding);
+  border: 1px solid $border-color;
+  border-radius: 0.25rem;
+  background-color: $dark-light;
+  color: $light-dark;
+  font-size: var(--font-size-control);
+  line-height: 1.25;
+
+  &:focus {
+    border-color: $accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+:where(
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not(
+      [type='hidden']
+    ),
+  select
+) {
+  height: var(--control-height);
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  accent-color: $accent;
+}
+
+:where(h1, h2, h3, h4) {
+  font-size: var(--font-size-heading);
 }
 
 a,
@@ -22,6 +89,7 @@ body {
   height: 100vh;
   background-color: $dark-light;
   color: $light-dark;
+  font-size: var(--font-size-body);
 }
 
 table {

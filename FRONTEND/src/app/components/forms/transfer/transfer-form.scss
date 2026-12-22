@@ -3,7 +3,7 @@
 
 .transfer-summary {
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: var(--font-size-control);
   color: $accent;
   user-select: none;
 
@@ -12,23 +12,7 @@
   }
 }
 
-.transfer-body {
-  select {
-    padding: 0.35rem;
-    background: $black;
-    border: 1px solid $border-color;
-    border-radius: 0.25rem;
-    color: $white;
-    font-size: 0.8rem;
-
-    &:focus {
-      outline: none;
-      border-color: $accent;
-    }
-  }
-}
-
 .transfer-error {
   color: $negative;
-  font-size: 0.75rem;
+  font-size: var(--font-size-caption);
 }

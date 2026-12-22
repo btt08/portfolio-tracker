@@ -52,14 +52,14 @@
     }
 
     &--label {
-      font-size: 0.7rem;
+      font-size: var(--font-size-label);
       text-transform: uppercase;
       letter-spacing: 0.03em;
       opacity: 0.6;
     }
 
     &--value {
-      font-size: 0.9rem;
+      font-size: var(--font-size-body);
       font-weight: 600;
     }
   }

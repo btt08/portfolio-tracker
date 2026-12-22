@@ -149,7 +149,7 @@
                           [variant]="'secondary'"
                           [disabled]="item.numShares <= 0 || splitRefreshIsin() !== null"
                           (onClick)="openSplit(item)">
-                          Apply reverse split
+                          Apply stock split
                         </app-btn>
                       }
                       <app-btn
@@ -182,7 +182,7 @@
 }
 
 @if (splitPreviewItem(); as item) {
-  <app-modal [title]="'Apply reverse split — ' + item.name" (close)="closeSplit()">
+  <app-modal [title]="'Apply stock split — ' + item.name" (close)="closeSplit()">
     <app-split-modal
       [item]="item"
       [submitting]="splitSubmitting()"

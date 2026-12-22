@@ -22,7 +22,7 @@
     padding-inline: 0.5rem;
     text-align: center;
     line-height: 1.5rem;
-    font-size: 0.75rem;
+    font-size: var(--font-size-caption);
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
@@ -102,7 +102,7 @@
 .split-refresh-status,
 .split-refresh-warning {
   margin: 0.75rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--font-size-control);
 }
 
 .split-refresh-status {

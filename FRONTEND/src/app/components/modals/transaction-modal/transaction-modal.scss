@@ -7,7 +7,7 @@
   th,
   td {
     padding: 0.4rem 0.5rem;
-    font-size: 0.8rem;
+    font-size: var(--font-size-body);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -15,7 +15,7 @@
   }
 
   th {
-    font-size: 0.7rem;
+    font-size: var(--font-size-caption);
     opacity: 0.6;
     font-weight: 600;
     text-transform: uppercase;
@@ -36,7 +36,7 @@
   display: inline-block;
   padding: 0.15rem 0.4rem;
   border-radius: 0.2rem;
-  font-size: 0.7rem;
+  font-size: var(--font-size-label);
   font-weight: 600;
   user-select: none;
   cursor: default;
@@ -82,7 +82,7 @@
   margin-bottom: 0.5rem;
 
   span {
-    font-size: 0.75rem;
+    font-size: var(--font-size-caption);
   }
 }
 
@@ -92,10 +92,14 @@
 
   th,
   td {
-    font-size: 0.72rem;
+    font-size: var(--font-size-body);
     padding: 0.25rem 0.4rem;
     text-align: right;
     border-top: 1px solid rgba($border-color, 0.35);
+  }
+
+  th {
+    font-size: var(--font-size-caption);
   }
 
   th:first-child,

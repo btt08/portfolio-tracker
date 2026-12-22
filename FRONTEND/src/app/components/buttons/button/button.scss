@@ -5,7 +5,6 @@
   --bg-color: #{$accent};
   --bg-color-disabled: #{$border-color};
   --border: none;
-  --font-size: 1rem;
   --padding: 0.25rem 1rem;
   --text-color: #{$black};
   --text-color-disabled: #{$light-dark};
@@ -15,7 +14,6 @@
   --bg-color: #{$positive};
   --bg-color-disabled: #{color.adjust($positive, $lightness: -20%)};
   --border: none;
-  --font-size: 1rem;
   --padding: 0.25rem 1rem;
   --text-color: #{$white};
   --text-color-disabled: #{color.adjust($white, $lightness: 30%)};
@@ -25,8 +23,7 @@
   --bg-color: transparent;
   --bg-color-disabled: #{color.adjust($positive, $lightness: -20%)};
   --border: 1px solid #{$accent};
-  --font-size: 0.75rem;
-  --padding: 0.35rem 0.75rem;
+  --padding: 0.3rem 0.75rem;
   --text-color: #{$accent};
   --text-color-disabled: #{color.adjust($white, $lightness: 30%)};
 }
@@ -35,8 +32,7 @@
   --bg-color: transparent;
   --bg-color-disabled: #{color.adjust($positive, $lightness: -20%)};
   --border: 1px solid #{$positive};
-  --font-size: 0.75rem;
-  --padding: 0.35rem 0.75rem;
+  --padding: 0.3rem 0.75rem;
   --text-color: #{$positive};
   --text-color-disabled: #{color.adjust($white, $lightness: 30%)};
 }
@@ -45,8 +41,7 @@
   --bg-color: transparent;
   --bg-color-disabled: #{color.adjust($negative, $lightness: -20%)};
   --border: 1px solid #{$negative};
-  --font-size: 0.75rem;
-  --padding: 0.35rem 0.75rem;
+  --padding: 0.3rem 0.75rem;
   --text-color: #{$negative};
   --text-color-disabled: #{color.adjust($white, $lightness: 30%)};
 }
@@ -58,7 +53,7 @@
   gap: 0.5rem;
   border: var(--border);
   border-radius: 0.25rem;
-  font-size: var(--font-size);
+  font-size: var(--font-size-control);
   background-color: var(--bg-color);
   color: var(--text-color);
   text-overflow: ellipsis;
