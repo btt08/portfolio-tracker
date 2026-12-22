@@ -12,22 +12,12 @@
     <div class="ratio">
       <label>
         <span>Existing shares</span>
-        <input
-          type="number"
-          min="1"
-          step="1"
-          [ngModel]="oldShares()"
-          (ngModelChange)="oldShares.set($event)" />
+        <input type="number" step="1" [formField]="splitForm.oldShares" />
       </label>
       <span class="ratio-arrow" aria-hidden="true">→</span>
       <label>
         <span>New shares</span>
-        <input
-          type="number"
-          min="1"
-          step="1"
-          [ngModel]="newShares()"
-          (ngModelChange)="newShares.set($event)" />
+        <input type="number" step="1" [formField]="splitForm.newShares" />
       </label>
     </div>
   </section>
