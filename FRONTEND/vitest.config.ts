@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 export default defineConfig({
   resolve: {
+    tsconfigPaths: true,
     alias: {
       '@components': resolve(__dirname, 'src/app/components'),
       '@environments': resolve(__dirname, 'src/environments'),

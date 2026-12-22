@@ -14,8 +14,8 @@
       {{ entry.pnlPerc | number: '1.2-2' : 'de-DE' }}%
     </td>
   } @else {
-    <td title="Entry cost unavailable">N/A</td>
-    <td title="Entry cost unavailable">N/A</td>
+    <td title="Entry cost unavailable: incomplete or unsupported history">N/A</td>
+    <td title="Entry cost unavailable: incomplete or unsupported history">N/A</td>
   }
 }
 <td [class.positive]="lotPnl(lot()) >= 0" [class.negative]="lotPnl(lot()) < 0">

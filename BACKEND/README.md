@@ -76,19 +76,20 @@ appropriate backup as `portfolio.json` (after preserving any subsequent changes)
 
 The portfolio response also includes `entryMetrics` for each item and active lot. These
 are display-only calculations and do not replace fiscal costs, sales, realized PnL, or the
-portfolio summary. For purchases, remaining entry cost includes the original purchase cost
-and fees when a linked buy transaction is available. For transfers, the destination
-tranche's original operation amount divided by its original quantity gives the entry cost
-per share; this is multiplied by the currently held quantity. Multiple active lots are
-combined by summing their costs and market values before calculating the percentage.
+portfolio summary. For EUR funds with complete transaction history, the entry view replays
+transactions chronologically into a moving-average pool: purchases add their full cost,
+incoming transfers add their operation amount, and sales or outgoing transfers remove cost
+in proportion to units disposed. Same-day transactions use their recorded order. The
+remaining pooled cost is allocated to active lots by quantity for display; these lot-level
+entry figures are not the original cost of each lot.
 
-New transfer breakdowns link each tranche to its destination lot with `targetLotId`.
-Older transfers are matched using their date, source, source lot and operation amount;
-no data migration is required. If the match is missing or ambiguous, the affected entry
-metrics are `null` rather than estimated from fiscal cost. Non-EUR transfer entry metrics
-are also unavailable because the existing inherited exchange rate is the fiscal rate, not
-necessarily the exchange rate at transfer entry. Lot PnL is in the lot currency; item
-totals use EUR. JSON exports remain raw portfolio data and CSV columns remain fiscal.
+When a fund has disposals but its history cannot be replayed, entry metrics are `null`
+rather than guessed. The moving-average replay currently supports EUR lots with an
+exchange rate of 1; non-EUR funds with disposals remain unavailable because historical
+entry exchange rates may be missing. For legacy histories without disposals, the existing
+per-lot calculation remains available when its purchase or transfer details are reliable.
+Lot PnL is in the lot currency; item totals use EUR. JSON exports remain raw portfolio
+data and CSV columns remain fiscal.
 
 ## Transfer API compatibility
 
