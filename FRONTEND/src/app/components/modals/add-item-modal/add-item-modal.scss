@@ -14,23 +14,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.8rem;
+    font-size: var(--font-size-label);
     color: $light-dark;
-  }
-
-  input,
-  select {
-    padding: 0.5rem;
-    background: $black;
-    border: 1px solid $border-color;
-    border-radius: 0.25rem;
-    color: $white;
-    font-size: 0.875rem;
-
-    &:focus {
-      outline: none;
-      border-color: $accent;
-    }
   }
 }
 
@@ -42,7 +27,7 @@
 }
 
 .btn-cancel {
-  padding: 0.5rem 1rem;
+  padding: 0.3rem 1rem;
   background: none;
   border: 1px solid $border-color;
   border-radius: 0.25rem;
@@ -56,7 +41,7 @@
 }
 
 .btn-submit {
-  padding: 0.5rem 1rem;
+  padding: 0.3rem 1rem;
   background: $accent;
   color: $black;
   border: none;
@@ -89,7 +74,7 @@
 }
 
 .lots-title {
-  font-size: 0.85rem;
+  font-size: var(--font-size-body);
   font-weight: 600;
   color: $light-dark;
 }
@@ -100,7 +85,7 @@
   border: 1px solid $accent;
   border-radius: 0.25rem;
   color: $accent;
-  font-size: 0.75rem;
+  font-size: var(--font-size-control);
   cursor: pointer;
 
   &:hover {
@@ -120,28 +105,13 @@
 .lot-field {
   display: flex;
   flex-direction: column;
-  font-size: 0.7rem;
+  font-size: var(--font-size-label);
   color: $light-dark;
   gap: 0.15rem;
 
   input,
   select {
-    padding: 0.35rem 0.4rem;
-    font-size: 0.8rem;
-    background: $black;
-    border: 1px solid $border-color;
-    border-radius: 0.25rem;
-    color: $white;
-    width: 100px;
-
-    &:focus {
-      outline: none;
-      border-color: $accent;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-    }
+    width: var(--control-width);
   }
 }
 

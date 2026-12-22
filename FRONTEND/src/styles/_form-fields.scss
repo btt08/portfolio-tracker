@@ -3,7 +3,7 @@
 .form-label {
   margin-inline: 0.5rem -0.25rem;
   display: block;
-  font-size: 0.7rem;
+  font-size: var(--font-size-label);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -20,35 +20,20 @@
   label {
     display: flex;
     flex-direction: column;
-    font-size: 0.7rem;
+    font-size: var(--font-size-label);
     opacity: 0.7;
 
-    input,
+    input:not([type='checkbox']):not([type='radio']),
     select {
       margin-top: 0.15rem;
-      padding: 0.3rem 0.4rem;
-      width: 130px;
-      border: 1px solid $border-color;
-      border-radius: 0.25rem;
-      background-color: $dark-light;
-      font-size: 0.8rem;
-      color: $light-dark;
-
-      &:focus {
-        outline: none;
-        border-color: $accent;
-      }
-
-      &:disabled {
-        opacity: 0.45;
-      }
+      width: var(--control-width);
     }
   }
 }
 
 .form-btn {
-  padding: 0.35rem 1.2rem;
-  font-size: 0.8rem;
+  padding: 0.3rem 1.2rem;
+  font-size: var(--font-size-control);
   border: none;
   border-radius: 0.25rem;
   background-color: $accent;

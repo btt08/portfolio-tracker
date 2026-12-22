@@ -123,6 +123,10 @@ export class App implements OnInit, OnDestroy {
   }
 
   onPortfolioUpdated(portfolio: IPortfolio): void {
+    this.transactions.set(
+      portfolio.items.flatMap(item => item.transactions).sort(this.sortByDate())
+    );
+    this.allPortfolioItems.set(portfolio.items);
     this.portfolioData.set(portfolio);
     this.isReorderMode.set(false);
     this.pendingOrder.set([]);

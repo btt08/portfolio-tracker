@@ -146,12 +146,32 @@
                       <app-btn [variant]="'secondary'" (onClick)="txnModalItem.set(item)">
                         Transactions ({{ item.transactions.length }})
                       </app-btn>
+                      @if (item.type === 'Stock') {
+                        <app-btn
+                          [variant]="'secondary'"
+                          [disabled]="item.numShares <= 0 || splitRefreshIsin() !== null"
+                          (onClick)="openSplit(item)">
+                          Apply stock split
+                        </app-btn>
+                      }
                       <app-btn
                         [variant]="'secondary-negative'"
                         (onClick)="deleteItem(item)">
                         Delete Item
                       </app-btn>
                     </div>
+                    @if (splitRefreshIsin() === item.isin) {
+                      <p class="split-refresh-status" role="status">
+                        Split saved. Refreshing prices…
+                      </p>
+                    }
+                    @if (splitRefreshWarning(); as warning) {
+                      @if (warning.isin === item.isin) {
+                        <p class="split-refresh-warning" role="alert">
+                          {{ warning.message }}
+                        </p>
+                      }
+                    }
                   </div>
                 </td>
               </tr>
@@ -161,6 +181,17 @@
       </table>
     }
   </div>
+}
+
+@if (splitPreviewItem(); as item) {
+  <app-modal [title]="'Apply stock split — ' + item.name" (close)="closeSplit()">
+    <app-split-modal
+      [item]="item"
+      [submitting]="splitSubmitting()"
+      [error]="splitError()"
+      (cancel)="closeSplit()"
+      (save)="applySplit(item, $event)" />
+  </app-modal>
 }
 
 @if (txnModalItem(); as item) {

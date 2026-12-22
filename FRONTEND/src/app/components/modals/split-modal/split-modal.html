@@ -1,0 +1,129 @@
+<div class="split-form">
+  <section class="ratio-section" aria-labelledby="ratio-heading">
+    <div class="section-heading">
+      <h4 id="ratio-heading">Exchange ratio</h4>
+    </div>
+    <div class="ratio">
+      <label>
+        <span>Existing shares</span>
+        <input type="number" step="1" [formField]="splitForm.oldShares" />
+      </label>
+      <span class="ratio-arrow" aria-hidden="true">→</span>
+      <label>
+        <span>New shares</span>
+        <input type="number" step="1" [formField]="splitForm.newShares" />
+      </label>
+    </div>
+  </section>
+
+  @if (valid()) {
+    <section class="preview" aria-labelledby="preview-heading">
+      <div class="section-heading">
+        <h4 id="preview-heading">Adjustment preview</h4>
+        <span>Before → after</span>
+      </div>
+      <div class="preview-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Holding / lot</th>
+              <th>Shares</th>
+              <th>Cost / share</th>
+              <th>Total cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="holding-row">
+              <td>Holding</td>
+              <td>
+                {{ item().numShares | number: '1.0-8' }}
+                <span class="change-arrow">→</span>
+                {{ item().numShares * factor() | number: '1.0-8' }}
+              </td>
+              <td>
+                {{ item().avgPrice | number: '1.2-8' }}
+                <span class="change-arrow">→</span>
+                {{ item().avgPrice / factor() | number: '1.2-8' }}
+              </td>
+              <td>{{ item().totalInvested | number: '1.2-2' }} EUR</td>
+            </tr>
+            @for (lot of item().lots; track lot.id) {
+              <tr>
+                <td>{{ lot.id }}</td>
+                <td>
+                  {{ lot.qtyRemaining | number: '1.0-8' }}
+                  <span class="change-arrow">→</span>
+                  {{ lot.qtyRemaining * factor() | number: '1.0-8' }}
+                </td>
+                <td>
+                  {{ lot.costPerUnit | number: '1.2-8' }}
+                  <span class="change-arrow">→</span>
+                  {{ lot.costPerUnit / factor() | number: '1.2-8' }}
+                </td>
+                <td>{{ lot.totalCost | number: '1.2-2' }} {{ lot.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="market-preview">
+        <div>
+          <span>Current price</span>
+          <strong>
+            {{ item().currPrice | number: '1.2-8' }}
+          </strong>
+        </div>
+        <div>
+          <span>Previous price</span>
+          <strong>
+            {{ item().prevPrice | number: '1.2-8' }}
+          </strong>
+        </div>
+        <div>
+          <span>Market value <small>EUR</small></span>
+          <strong>
+            {{ item().marketValue | number: '1.2-2' }}
+            <span class="change-arrow">→</span>
+            {{ item().marketValue * factor() | number: '1.2-2' }}
+          </strong>
+        </div>
+      </div>
+      <p class="preview-note">
+        Market values use cached prices and may change after the automatic price refresh.
+      </p>
+    </section>
+  } @else {
+    <p class="error" role="alert">Enter two different positive whole numbers.</p>
+  }
+
+  <div class="safety-note">
+    <span class="safety-icon" aria-hidden="true">✓</span>
+    <div>
+      <strong>The portfolio will be backed up</strong>
+      <p>
+        Fractional shares are retained. Historical transaction quantities and per-share
+        prices will be adjusted to the new units.
+      </p>
+    </div>
+  </div>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <div class="actions">
+    <button
+      type="button"
+      class="cancel-btn"
+      [disabled]="submitting()"
+      (click)="cancel.emit()">
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="save-btn"
+      [disabled]="!valid() || submitting()"
+      (click)="submit()">
+      {{ submitting() ? 'Saving…' : 'Save split' }}
+    </button>
+  </div>
+</div>

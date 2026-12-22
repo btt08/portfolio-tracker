@@ -55,6 +55,15 @@ export const SellSchema = z.object({
   commission: z.number().min(0).default(0),
 });
 
+export const SplitSchema = z
+  .object({
+    oldShares: z.number().int().positive().safe(),
+    newShares: z.number().int().positive().safe(),
+  })
+  .refine(data => data.oldShares !== data.newShares, {
+    message: 'Split ratio must change the number of shares',
+  });
+
 export const TransferSchema = z
   .object({
     date: z.string(),
