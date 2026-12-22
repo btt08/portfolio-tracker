@@ -569,9 +569,13 @@ describe('since-entry metrics', () => {
     });
     service.sellFromItem('TGT', '2025-03-01', 5, 20, 0);
     const item = service.getPortfolio()!.items.find(i => i.isin === 'TGT')!;
-    expect(item.entryMetrics!.totalInvested).toBe(205);
-    expect(item.entryMetrics!.totalChangeEUR).toBe(95);
-    expect(item.entryMetrics!.totalChangePerc).toBeCloseTo((95 / 205) * 100);
+    expect(item.entryMetrics!.totalInvested).toBe(195);
+    expect(item.entryMetrics!.totalChangeEUR).toBe(105);
+    expect(item.entryMetrics!.totalChangePerc).toBeCloseTo((105 / 195) * 100);
+    // Fiscal FIFO still removes the older transferred lot rather than the pooled average.
+    expect(item.totalInvested).toBe(160);
+    expect(item.transactions.find(t => t.type === 'sell')!.costBasis).toBe(50);
+    expect(item.lots.reduce((sum, lot) => sum + (lot.entryMetrics?.cost ?? 0), 0)).toBeCloseTo(195);
   });
 
   it('marks missing or ambiguous historical entry details unavailable without changing fiscal data', () => {

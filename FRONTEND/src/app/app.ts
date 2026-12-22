@@ -64,7 +64,7 @@ export class App implements OnInit, OnDestroy {
   });
   showAddModal = signal<boolean>(false);
   showTransactionsModal = signal<boolean>(false);
-  showFiscalPnl = signal<boolean>(false);
+  showFiscalPnl = signal<boolean>(true);
   summaryExpanded = signal<boolean>(false);
   title = signal<string>('My Portfolio');
   transactions = signal<ITransaction[]>([]);

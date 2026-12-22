@@ -25,7 +25,7 @@
 @let average = displayMetric(item(), 'avgPrice', showFiscalPnl());
 @let pnl = displayMetric(item(), 'totalChangeEUR', showFiscalPnl());
 @let pnlPerc = displayMetric(item(), 'totalChangePerc', showFiscalPnl());
-<td [title]="invested === null ? 'Entry cost unavailable for one or more lots' : ''">
+<td [title]="invested === null ? 'Entry cost unavailable: incomplete or unsupported history' : ''">
   {{ invested === null ? 'N/A' : (invested | number: '1.2-2' : 'de-DE') }}
 </td>
 <td>{{ item().marketValue | number: '1.2-2' : 'de-DE' }}</td>

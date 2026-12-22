@@ -1,7 +1,7 @@
 import configService from '../config.service';
 import currencyService from '../currency/currency.service';
 import { SafeMath } from '../safe-math/safe-math.service';
-import { entryCostForLot } from './entry-basis.service';
+import { entryCostForLot, pooledEntryCost } from './entry-basis.service';
 import {
   IPortfolio,
   IPortfolioItem,
@@ -73,8 +73,21 @@ export class PortfolioMapperService {
     let entryInvested = 0;
     let entryWithoutExchangeRate = 0;
     let entryAvailable = true;
+    const isFund = stored.type.toLowerCase() === 'fund';
+    const pooledCost = isFund ? pooledEntryCost(stored) : null;
+    const hasDisposals = (stored.transactions || []).some(
+      transaction => transaction.type === 'sell' || transaction.type === 'transfer_out'
+    );
+    const heldQuantity = stored.lots.reduce((sum, lot) => sum + lot.qtyRemaining, 0);
     const lots = stored.lots.map(lot => {
-      const entryCost = lot.qtyRemaining > 0 ? entryCostForLot(lot, stored) : null;
+      const entryCost =
+        lot.qtyRemaining <= 0
+          ? null
+          : pooledCost !== null && heldQuantity > 0
+            ? (pooledCost * lot.qtyRemaining) / heldQuantity
+            : isFund && hasDisposals
+              ? null
+              : entryCostForLot(lot, stored);
       if (lot.qtyRemaining > 0 && entryCost === null) entryAvailable = false;
       if (entryCost === null) return { ...lot, entryMetrics: null };
       const lotValue = SafeMath.multiply(lot.qtyRemaining, normalizedCurrPrice);
@@ -115,6 +128,13 @@ export class PortfolioMapperService {
         unrealizedPnl,
         SafeMath.subtract(lotMarketValue, lotFiscalCostInEur)
       );
+    }
+    // Pooled EUR costs are computed at fund level and allocated to lots only for display.
+    if (pooledCost !== null) {
+      entryInvested = pooledCost;
+      entryWithoutExchangeRate = pooledCost;
+    } else if (isFund && hasDisposals) {
+      entryAvailable = false;
     }
     const avgPrice = numShares === 0 ? 0 : SafeMath.divide(totalWithoutExchRate, numShares);
     const realizedPnl = stored.realizedPnl || 0;
