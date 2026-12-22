@@ -59,7 +59,6 @@ export const SplitSchema = z
   .object({
     oldShares: z.number().int().positive().safe(),
     newShares: z.number().int().positive().safe(),
-    adjustPrices: z.boolean(),
   })
   .refine(data => data.oldShares !== data.newShares, {
     message: 'Split ratio must change the number of shares',

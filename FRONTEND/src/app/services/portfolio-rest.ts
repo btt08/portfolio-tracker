@@ -85,7 +85,7 @@ export class PortfolioRestService {
 
   applySplit(
     isin: string,
-    split: { oldShares: number; newShares: number; adjustPrices: boolean }
+    split: { oldShares: number; newShares: number }
   ): Observable<IResponse> {
     return this.http
       .post<IResponse>(`${this.baseUrl}/${encodeURIComponent(isin)}/split`, split)

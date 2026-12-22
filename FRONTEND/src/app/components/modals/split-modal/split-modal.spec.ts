@@ -6,11 +6,10 @@ describe('SplitModal', () => {
     const component = TestBed.runInInjectionContext(() => new SplitModal());
     expect(component.valid()).toBe(true);
     expect(15 * component.factor()).toBe(1.5);
-    component.adjustPrices.set(true);
     const requests: unknown[] = [];
     component.save.subscribe(value => requests.push(value));
     component.submit();
-    expect(requests).toEqual([{ oldShares: 10, newShares: 1, adjustPrices: true }]);
+    expect(requests).toEqual([{ oldShares: 10, newShares: 1 }]);
     component.newShares.set(10);
     expect(component.valid()).toBe(false);
     component.submit();

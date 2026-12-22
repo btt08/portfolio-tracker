@@ -8,7 +8,7 @@ import { SharesTable } from './shares-table';
 
 describe('SharesTable split', () => {
   const stock = { isin: 'STOCK', type: 'Stock' } as IPortfolioItem;
-  const split = { oldShares: 10, newShares: 1, adjustPrices: false };
+  const split = { oldShares: 10, newShares: 1 };
 
   function setup() {
     const saved = new Subject<IResponse>();

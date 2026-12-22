@@ -32,20 +32,6 @@
     </div>
   </section>
 
-  <label class="price-option">
-    <input
-      type="checkbox"
-      [ngModel]="adjustPrices()"
-      (ngModelChange)="adjustPrices.set($event)" />
-    <span
-      ><strong>Adjust cached prices</strong
-      ><small
-        >Adjust current and previous prices if they do not yet reflect the split. Prices
-        will be refreshed after saving.</small
-      ></span
-    >
-  </label>
-
   @if (valid()) {
     <section class="preview" aria-labelledby="preview-heading">
       <div class="section-heading">
@@ -99,38 +85,28 @@
 
       <div class="market-preview">
         <div>
-          <span>Current price</span
-          ><strong
-            >{{ item().currPrice | number: '1.2-8' }} <span class="change-arrow">→</span>
-            {{
-              (adjustPrices() ? item().currPrice / factor() : item().currPrice)
-                | number: '1.2-8'
-            }}</strong
-          >
+          <span>Current price</span>
+          <strong>
+            {{ item().currPrice | number: '1.2-8' }}
+          </strong>
         </div>
         <div>
-          <span>Previous price</span
-          ><strong
-            >{{ item().prevPrice | number: '1.2-8' }} <span class="change-arrow">→</span>
-            {{
-              (adjustPrices() ? item().prevPrice / factor() : item().prevPrice)
-                | number: '1.2-8'
-            }}</strong
-          >
+          <span>Previous price</span>
+          <strong>
+            {{ item().prevPrice | number: '1.2-8' }}
+          </strong>
         </div>
         <div>
-          <span>Market value <small>EUR</small></span
-          ><strong
-            >{{ item().marketValue | number: '1.2-2' }}
+          <span>Market value <small>EUR</small></span>
+          <strong>
+            {{ item().marketValue | number: '1.2-2' }}
             <span class="change-arrow">→</span>
-            {{
-              item().marketValue * (adjustPrices() ? 1 : factor()) | number: '1.2-2'
-            }}</strong
-          >
+            {{ item().marketValue * factor() | number: '1.2-2' }}
+          </strong>
         </div>
       </div>
       <p class="preview-note">
-        Market values use cached prices and may change after the automatic price refresh.
+        Prices are assumed to reflect the split and will be refreshed after saving.
       </p>
     </section>
   } @else {

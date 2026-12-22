@@ -82,13 +82,8 @@ export class PortfolioService {
     return this.rawPortfolio;
   }
 
-  public applySplit(
-    isin: string,
-    oldShares: number,
-    newShares: number,
-    adjustPrices: boolean
-  ): void {
-    const updated = splitPortfolio(this.rawPortfolio, isin, oldShares, newShares, adjustPrices);
+  public applySplit(isin: string, oldShares: number, newShares: number): void {
+    const updated = splitPortfolio(this.rawPortfolio, isin, oldShares, newShares);
     const mapped = this.mapper.mapStoredToPortfolio(updated);
     this.repo.saveWithBackup(updated);
     this.rawPortfolio = updated;

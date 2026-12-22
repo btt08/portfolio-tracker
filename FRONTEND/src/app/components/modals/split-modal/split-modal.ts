@@ -6,7 +6,6 @@ import { IPortfolioItem } from '@interfaces/portfolio.interface';
 export interface SplitRequest {
   oldShares: number;
   newShares: number;
-  adjustPrices: boolean;
 }
 
 @Component({
@@ -23,7 +22,6 @@ export class SplitModal {
   cancel = output<void>();
   oldShares = signal<number | null>(10);
   newShares = signal<number | null>(1);
-  adjustPrices = signal(false);
 
   valid = computed(() => {
     const old = this.oldShares();
@@ -47,7 +45,6 @@ export class SplitModal {
     this.save.emit({
       oldShares: this.oldShares()!,
       newShares: this.newShares()!,
-      adjustPrices: this.adjustPrices(),
     });
   }
 }

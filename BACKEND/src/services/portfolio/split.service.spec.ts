@@ -42,7 +42,7 @@ describe('splitPortfolio', () => {
     const service = serviceFor([item('ABC', [lot('a', 100, 5), lot('b', 25, 8)])]);
     expect(service.sellFromItem('ABC', '2025-02-01', 10, 12, 1).success).toBe(true);
     const before = structuredClone(service.getRawPortfolio());
-    service.applySplit('ABC', 10, 1, true);
+    service.applySplit('ABC', 10, 1);
     const updated = service.getRawPortfolio()[0];
     expect(updated.lots.map(l => [l.qtyRemaining, l.costPerUnit, l.totalCost])).toEqual([
       [9, 50, 450],
@@ -58,7 +58,7 @@ describe('splitPortfolio', () => {
     });
     expect(updated.transactions[0].lotsConsumed[0]).toMatchObject({ qty: 1, costPerUnit: 50 });
     expect(updated.realizedPnl).toBe(69);
-    expect([updated.currPrice, updated.prevPrice]).toEqual([120, 100]);
+    expect([updated.currPrice, updated.prevPrice]).toEqual([12, 10]);
     expect(service.sellFromItem('ABC', '2025-03-01', 1, 120, 0).success).toBe(true);
     expect(service.getRawPortfolio()[0].transactions[1].costBasis).toBe(50);
     expect(before[0].lots[0].qtyRemaining).toBe(90);
@@ -66,11 +66,13 @@ describe('splitPortfolio', () => {
 
   it('supports forward and repeated splits without adjusting already-current quotes', () => {
     const input = [item('ABC', [lot('a', 15, 6)])];
-    const reverse = splitPortfolio(input, 'ABC', 10, 1, false);
+    const reverse = splitPortfolio(input, 'ABC', 10, 1);
     expect(reverse[0].lots[0]).toMatchObject({ qtyRemaining: 1.5, costPerUnit: 60, totalCost: 90 });
     expect(reverse[0].currPrice).toBe(12);
-    const forward = splitPortfolio(reverse, 'ABC', 1, 10, false);
+    expect(reverse[0].prevPrice).toBe(10);
+    const forward = splitPortfolio(reverse, 'ABC', 1, 10);
     expect(forward[0].lots[0]).toMatchObject({ qtyRemaining: 15, costPerUnit: 6, totalCost: 90 });
+    expect([forward[0].currPrice, forward[0].prevPrice]).toEqual([12, 10]);
     expect(input[0].lots[0].qtyRemaining).toBe(15);
   });
 
@@ -82,7 +84,7 @@ describe('splitPortfolio', () => {
     service.addLotToItem('ABC', purchase);
     service.sellFromItem('ABC', '2025-02-01', 3, 12, 0);
     const before = service.getPortfolio()!.items[0].entryMetrics!.totalInvested;
-    service.applySplit('ABC', 4, 1, false);
+    service.applySplit('ABC', 4, 1);
     expect(service.getPortfolio()!.items[0].numShares).toBe(1.5);
     expect(service.getPortfolio()!.items[0].entryMetrics!.totalInvested).toBe(before);
     expect(service.getRawPortfolio()[0].transactions[0]).toMatchObject({
@@ -106,7 +108,7 @@ describe('splitPortfolio', () => {
       targetOpAmount: 10,
     });
     const before = structuredClone(service.getRawPortfolio());
-    const result = splitPortfolio(before, 'ABC', 10, 1, false);
+    const result = splitPortfolio(before, 'ABC', 10, 1);
     expect(result[0].lots[0].qtyRemaining).toBe(1);
     expect(result.slice(1)).toEqual(before.slice(1));
   });
@@ -114,16 +116,16 @@ describe('splitPortfolio', () => {
   it('rejects non-stock holdings and invalid ratios without mutating input', () => {
     const input = [item('ABC', [lot('a', 10, 5)])];
     const original = JSON.stringify(input);
-    expect(() => splitPortfolio([{ ...input[0], type: 'Fund' }], 'ABC', 10, 1, false)).toThrow(
+    expect(() => splitPortfolio([{ ...input[0], type: 'Fund' }], 'ABC', 10, 1)).toThrow(
       'only supported for stocks'
     );
-    expect(() => splitPortfolio([{ ...input[0], type: 'ETF' }], 'ABC', 10, 1, false)).toThrow(
+    expect(() => splitPortfolio([{ ...input[0], type: 'ETF' }], 'ABC', 10, 1)).toThrow(
       'only supported for stocks'
     );
-    expect(() => splitPortfolio(input, 'ABC', 0, 1, false)).toThrow();
-    expect(() => splitPortfolio(input, 'ABC', 1, 1, false)).toThrow();
+    expect(() => splitPortfolio(input, 'ABC', 0, 1)).toThrow();
+    expect(() => splitPortfolio(input, 'ABC', 1, 1)).toThrow();
     expect(() =>
-      splitPortfolio([item('ABC', [lot('a', 1, 1)])], 'ABC', 10000000, 1, false)
+      splitPortfolio([item('ABC', [lot('a', 1, 1)])], 'ABC', 10000000, 1)
     ).toThrow('numeric range');
     expect(JSON.stringify(input)).toBe(original);
   });
@@ -136,7 +138,7 @@ describe('splitPortfolio', () => {
       })
     );
     const before = JSON.stringify(service.getRawPortfolio());
-    expect(() => service.applySplit('ABC', 10, 1, true)).toThrow('disk error');
+    expect(() => service.applySplit('ABC', 10, 1)).toThrow('disk error');
     expect(JSON.stringify(service.getRawPortfolio())).toBe(before);
     expect(service.getPortfolio()!.items[0].numShares).toBe(10);
   });

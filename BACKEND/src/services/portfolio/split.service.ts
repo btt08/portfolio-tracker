@@ -5,8 +5,7 @@ export function splitPortfolio(
   input: IStoredPortfolioItem[],
   isin: string,
   oldShares: number,
-  newShares: number,
-  adjustPrices: boolean
+  newShares: number
 ): IStoredPortfolioItem[] {
   if (
     !Number.isSafeInteger(oldShares) ||
@@ -37,10 +36,6 @@ export function splitPortfolio(
   for (const lot of item.lots) {
     lot.qtyRemaining = scale(lot.qtyRemaining, factor);
     lot.costPerUnit = scale(lot.costPerUnit, 1 / factor);
-  }
-  if (adjustPrices) {
-    item.currPrice = scale(item.currPrice, 1 / factor);
-    item.prevPrice = scale(item.prevPrice, 1 / factor);
   }
   for (const txn of item.transactions || []) {
     txn.qty = scale(txn.qty, factor);

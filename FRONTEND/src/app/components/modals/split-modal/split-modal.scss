@@ -83,28 +83,8 @@
   font-size: 1.3rem;
 }
 
-.price-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  margin: 1.25rem 0 1.6rem;
-  cursor: pointer;
-}
-.price-option input {
-  margin: 0.2rem 0 0;
-  accent-color: $accent;
-}
-.price-option strong,
-.price-option small {
-  display: block;
-}
-.price-option strong {
-  color: $white;
-}
-.price-option small {
-  margin-top: 0.15rem;
-  color: #a7b3bb;
-  line-height: 1.45;
+.preview {
+  margin-top: 1.6rem;
 }
 
 .preview-wrap {

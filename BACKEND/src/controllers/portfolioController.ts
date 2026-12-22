@@ -96,9 +96,9 @@ export const sellFromItem = asyncHandler((req: Request, res: Response) => {
 });
 
 export const applySplit = asyncHandler((req: Request, res: Response) => {
-  const { oldShares, newShares, adjustPrices } = req.validated;
+  const { oldShares, newShares } = req.validated;
   try {
-    portfolioService.applySplit(req.params.isin as string, oldShares, newShares, adjustPrices);
+    portfolioService.applySplit(req.params.isin as string, oldShares, newShares);
     res.status(200).json({ success: true, data: portfolioService.getPortfolio() });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to apply split';
