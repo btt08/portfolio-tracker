@@ -81,6 +81,24 @@ export class PortfolioRestService {
       .pipe(catchError(this.handleError));
   }
 
+  applySplit(
+    isin: string,
+    split: { oldShares: number; newShares: number; adjustPrices: boolean }
+  ): Observable<IResponse> {
+    return this.http
+      .post<IResponse>(`${this.baseUrl}/${encodeURIComponent(isin)}/split`, split)
+      .pipe(
+        catchError((error: HttpErrorResponse) =>
+          throwError(
+            () =>
+              new Error(
+                error.error?.message || 'Unable to apply split. Please try again.'
+              )
+          )
+        )
+      );
+  }
+
   transferFunds(sourceIsin: string, transfer: ITransferData): Observable<IResponse> {
     return this.http
       .post<IResponse>(`${this.baseUrl}/${sourceIsin}/transfer`, transfer)

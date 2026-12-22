@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   addLotToItem,
   addPortfolioItem,
+  applySplit,
   deleteLot,
   deletePortfolioItem,
   exportPortfolio,
@@ -21,6 +22,7 @@ import {
   PortfolioItemInputSchema,
   ReorderPortfolioSchema,
   SellSchema,
+  SplitSchema,
   TransferSchema,
 } from '../validation/schemas';
 
@@ -37,6 +39,7 @@ router.post('/reorder', validate(ReorderPortfolioSchema), reorderPortfolio);
 router.post('/:isin/add', validate(LotSchema), addLotToItem);
 router.put('/:isin/:lotId', validate(LotEditSchema), updateLot);
 router.post('/:isin/sell', validate(SellSchema), sellFromItem);
+router.post('/:isin/split', validate(SplitSchema), applySplit);
 router.post('/:isin/transfer', validate(TransferSchema), transferBetweenFunds);
 router.delete('/:isin', deletePortfolioItem);
 router.delete('/:isin/:lotId', deleteLot);

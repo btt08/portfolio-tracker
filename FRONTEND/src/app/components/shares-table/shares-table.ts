@@ -35,6 +35,7 @@ import { Modal } from '../modals/modal/modal';
 import { SellForm } from '@forms/sell/sell-form';
 import { TransactionModal } from '@modals/transaction-modal/transaction-modal';
 import { TransferForm } from '@forms/transfer/transfer-form';
+import { SplitModal, SplitRequest } from '@modals/split-modal/split-modal';
 
 @Component({
   selector: 'app-shares-table',
@@ -48,6 +49,7 @@ import { TransferForm } from '@forms/transfer/transfer-form';
     LotTable,
     Modal,
     SellForm,
+    SplitModal,
     TransactionModal,
     TransferForm,
   ],
@@ -80,6 +82,16 @@ export class SharesTable {
   sortKey = signal<TSortKey | null>(null);
   transferModalItem = signal<IPortfolioItem | null>(null);
   txnModalItem = signal<IPortfolioItem | null>(null);
+  splitModalItem = signal<IPortfolioItem | null>(null);
+  splitSubmitting = signal(false);
+  splitError = signal('');
+  splitPreviewItem = computed(() => {
+    const selected = this.splitModalItem();
+    return (
+      selected &&
+      (this.allPortfolioItems().find(item => item.isin === selected.isin) ?? selected)
+    );
+  });
 
   sortedData = computed(() => {
     const items = [...this.data()];
@@ -211,6 +223,32 @@ export class SharesTable {
       error: error => {
         console.error('Error adding lot:', error);
         this.submitting[item.isin] = false;
+      },
+    });
+  }
+
+  openSplit(item: IPortfolioItem): void {
+    this.splitError.set('');
+    this.splitModalItem.set(item);
+  }
+
+  closeSplit(): void {
+    if (!this.splitSubmitting()) this.splitModalItem.set(null);
+  }
+
+  applySplit(item: IPortfolioItem, split: SplitRequest): void {
+    if (this.splitSubmitting()) return;
+    this.splitSubmitting.set(true);
+    this.splitError.set('');
+    this.portfolioService.applySplit(item.isin, split).subscribe({
+      next: response => {
+        this.portfolioUpdated.emit(response.data);
+        this.splitSubmitting.set(false);
+        this.splitModalItem.set(null);
+      },
+      error: error => {
+        this.splitError.set(error.message || 'Unable to apply split');
+        this.splitSubmitting.set(false);
       },
     });
   }

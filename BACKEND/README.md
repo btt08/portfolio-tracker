@@ -49,6 +49,23 @@ The transfer workflow now separates fiscal values from operational values.
 
 Operational values must never drive fiscal PnL calculations.
 
+## Stock splits
+
+`POST /api/portfolio/:isin/split` accepts positive whole-number `oldShares` and
+`newShares` and a boolean `adjustPrices`. The split applies to the current holding;
+it does not replay trades from a past effective date. Lots and historical transactions
+are expressed in the new units, while cost basis, proceeds, commissions and realized
+gains stay unchanged. Linked transfer breakdowns are updated on both sides; missing or
+ambiguous links cause the request to fail. Very small or large results outside the
+existing numeric support are rejected. Fractional shares are retained; cash in lieu is
+not modeled.
+
+Before saving, the backend copies the original `portfolio.json` to a unique timestamped
+`.bak` file in the same directory, then atomically replaces the portfolio. A failed
+backup or save leaves the in-memory portfolio unchanged. A stale on-disk file is
+rejected instead of overwritten. To undo a split, stop the backend and restore the
+appropriate backup as `portfolio.json` (after preserving any subsequent changes).
+
 ## Since-entry performance
 
 The portfolio response also includes `entryMetrics` for each item and active lot. These

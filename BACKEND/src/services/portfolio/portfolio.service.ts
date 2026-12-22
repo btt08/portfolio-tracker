@@ -5,6 +5,7 @@ import priceScrapingService from '../price-scraping.service';
 import { PortfolioMapperService } from './portfolio-mapper.service';
 import { PortfolioRepository } from './portfolio-repository.service';
 import { SafeMath } from '../safe-math/safe-math.service';
+import { splitPortfolio } from './split.service';
 import {
   IAvailableQty,
   ILot,
@@ -79,6 +80,19 @@ export class PortfolioService {
 
   public getRawPortfolio(): IStoredPortfolioItem[] {
     return this.rawPortfolio;
+  }
+
+  public applySplit(
+    isin: string,
+    oldShares: number,
+    newShares: number,
+    adjustPrices: boolean
+  ): void {
+    const updated = splitPortfolio(this.rawPortfolio, isin, oldShares, newShares, adjustPrices);
+    const mapped = this.mapper.mapStoredToPortfolio(updated);
+    this.repo.saveWithBackup(updated);
+    this.rawPortfolio = updated;
+    this.mappedPortfolio = mapped;
   }
 
   public importPortfolio(items: IStoredPortfolioItem[]): void {

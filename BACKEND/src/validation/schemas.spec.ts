@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { LotEditSchema, TransferSchema } from './schemas';
+import { LotEditSchema, SplitSchema, TransferSchema } from './schemas';
+
+describe('SplitSchema', () => {
+  it('accepts reverse and forward ratios with an explicit price choice', () => {
+    expect(SplitSchema.safeParse({ oldShares: 10, newShares: 1, adjustPrices: true }).success).toBe(
+      true
+    );
+    expect(
+      SplitSchema.safeParse({ oldShares: 1, newShares: 10, adjustPrices: false }).success
+    ).toBe(true);
+  });
+
+  it.each([
+    { oldShares: 0, newShares: 1, adjustPrices: false },
+    { oldShares: 1.5, newShares: 1, adjustPrices: false },
+    { oldShares: 1, newShares: 1, adjustPrices: false },
+    { oldShares: 10, newShares: 1 },
+  ])('rejects invalid requests: %j', payload => {
+    expect(SplitSchema.safeParse(payload).success).toBe(false);
+  });
+});
 
 describe('LotEditSchema', () => {
   it('validates editable lot data while ignoring any submitted ID', () => {

@@ -1,0 +1,54 @@
+@use '@styles/colours.scss' as *;
+
+.split-form {
+  padding: 1.25rem;
+  font-size: 0.875rem;
+}
+.ratio {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+.ratio label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.ratio input {
+  width: 110px;
+  padding: 0.5rem;
+  background: $black;
+  color: $white;
+  border: 1px solid $border-color;
+  border-radius: 0.25rem;
+}
+.price-option {
+  display: block;
+  margin-top: 1rem;
+}
+.hint {
+  color: $light-dark;
+}
+.error {
+  color: $negative;
+}
+.preview-wrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  padding: 0.4rem;
+  border-bottom: 1px solid $border-color;
+  text-align: left;
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

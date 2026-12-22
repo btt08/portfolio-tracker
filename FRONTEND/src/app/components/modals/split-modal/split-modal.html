@@ -1,0 +1,111 @@
+<div class="split-form">
+  <p>
+    Exchange old shares for new shares. Both reverse and forward splits are supported.
+  </p>
+  <div class="ratio">
+    <label
+      >Old shares
+      <input
+        type="number"
+        min="1"
+        step="1"
+        [ngModel]="oldShares()"
+        (ngModelChange)="oldShares.set($event)"
+    /></label>
+    <span>→</span>
+    <label
+      >New shares
+      <input
+        type="number"
+        min="1"
+        step="1"
+        [ngModel]="newShares()"
+        (ngModelChange)="newShares.set($event)"
+    /></label>
+  </div>
+  <label class="price-option"
+    ><input
+      type="checkbox"
+      [ngModel]="adjustPrices()"
+      (ngModelChange)="adjustPrices.set($event)" />
+    Adjust cached current and previous prices</label
+  >
+  <p class="hint">
+    Leave unchecked if quotes already reflect the split. Prices may change on the next
+    refresh.
+  </p>
+  @if (valid()) {
+    <h4>Preview</h4>
+    <div class="preview-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Holding / lot</th>
+            <th>Shares</th>
+            <th>Cost / share</th>
+            <th>Total cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Holding</td>
+            <td>
+              {{ item().numShares | number: '1.0-8' }} →
+              {{ item().numShares * factor() | number: '1.0-8' }}
+            </td>
+            <td>
+              {{ item().avgPrice | number: '1.2-8' }} →
+              {{ item().avgPrice / factor() | number: '1.2-8' }}
+            </td>
+            <td>{{ item().totalInvested | number: '1.2-2' }} (EUR)</td>
+          </tr>
+          @for (lot of item().lots; track lot.id) {
+            <tr>
+              <td>{{ lot.id }}</td>
+              <td>
+                {{ lot.qtyRemaining | number: '1.0-8' }} →
+                {{ lot.qtyRemaining * factor() | number: '1.0-8' }}
+              </td>
+              <td>
+                {{ lot.costPerUnit | number: '1.2-8' }} →
+                {{ lot.costPerUnit / factor() | number: '1.2-8' }}
+              </td>
+              <td>{{ lot.totalCost | number: '1.2-2' }} ({{ lot.currency }})</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Current price: {{ item().currPrice | number: '1.2-8' }} →
+      {{
+        (adjustPrices() ? item().currPrice / factor() : item().currPrice)
+          | number: '1.2-8'
+      }}<br />
+      Previous price: {{ item().prevPrice | number: '1.2-8' }} →
+      {{
+        (adjustPrices() ? item().prevPrice / factor() : item().prevPrice)
+          | number: '1.2-8'
+      }}<br />
+      Market value (EUR): {{ item().marketValue | number: '1.2-2' }} →
+      {{ item().marketValue * (adjustPrices() ? 1 : factor()) | number: '1.2-2' }}
+    </p>
+  } @else {
+    <p class="error">Enter two different positive whole numbers.</p>
+  }
+  <p class="hint">
+    Fractional shares are retained. Historical transaction quantities and per-share prices
+    will be rewritten in the new units. A backup will be created before saving.
+  </p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <div class="actions">
+    <app-btn variant="secondary" [disabled]="submitting()" (onClick)="cancel.emit()"
+      >Cancel</app-btn
+    >
+    <app-btn [disabled]="!valid() || submitting()" (onClick)="submit()">{{
+      submitting() ? 'Saving...' : 'Save'
+    }}</app-btn>
+  </div>
+</div>

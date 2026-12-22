@@ -145,6 +145,12 @@
                         Transactions ({{ item.transactions.length }})
                       </app-btn>
                       <app-btn
+                        [variant]="'secondary'"
+                        [disabled]="item.numShares <= 0"
+                        (onClick)="openSplit(item)">
+                        Apply reverse split
+                      </app-btn>
+                      <app-btn
                         [variant]="'secondary-negative'"
                         (onClick)="deleteItem(item)">
                         Delete Item
@@ -159,6 +165,17 @@
       </table>
     }
   </div>
+}
+
+@if (splitPreviewItem(); as item) {
+  <app-modal [title]="'Apply reverse split — ' + item.name" (close)="closeSplit()">
+    <app-split-modal
+      [item]="item"
+      [submitting]="splitSubmitting()"
+      [error]="splitError()"
+      (cancel)="closeSplit()"
+      (save)="applySplit(item, $event)" />
+  </app-modal>
 }
 
 @if (txnModalItem(); as item) {
