@@ -108,7 +108,9 @@ export const applySplit = asyncHandler((req: Request, res: Response) => {
 });
 
 export const refreshPortfolioPrices = asyncHandler(async (req: Request, res: Response) => {
-  await portfolioService.refreshPrices();
+  const requiredIsin =
+    typeof req.body?.requiredIsin === 'string' ? req.body.requiredIsin : undefined;
+  await portfolioService.refreshPrices(requiredIsin);
   const portfolio = portfolioService.getPortfolio();
   res
     .status(200)

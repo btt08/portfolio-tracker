@@ -2,7 +2,6 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IPortfolioItem } from '@interfaces/portfolio.interface';
-import { Button } from '../../buttons/button/button';
 
 export interface SplitRequest {
   oldShares: number;
@@ -12,7 +11,7 @@ export interface SplitRequest {
 
 @Component({
   selector: 'app-split-modal',
-  imports: [Button, DecimalPipe, FormsModule],
+  imports: [DecimalPipe, FormsModule],
   templateUrl: './split-modal.html',
   styleUrl: './split-modal.scss',
 })

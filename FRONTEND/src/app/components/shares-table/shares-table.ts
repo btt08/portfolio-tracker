@@ -85,6 +85,8 @@ export class SharesTable {
   splitModalItem = signal<IPortfolioItem | null>(null);
   splitSubmitting = signal(false);
   splitError = signal('');
+  splitRefreshIsin = signal<string | null>(null);
+  splitRefreshWarning = signal<{ isin: string; message: string } | null>(null);
   splitPreviewItem = computed(() => {
     const selected = this.splitModalItem();
     return (
@@ -228,6 +230,7 @@ export class SharesTable {
   }
 
   openSplit(item: IPortfolioItem): void {
+    if (item.type !== 'Stock') return;
     this.splitError.set('');
     this.splitModalItem.set(item);
   }
@@ -245,6 +248,22 @@ export class SharesTable {
         this.portfolioUpdated.emit(response.data);
         this.splitSubmitting.set(false);
         this.splitModalItem.set(null);
+        this.splitRefreshWarning.set(null);
+        this.splitRefreshIsin.set(item.isin);
+        this.portfolioService.refreshPortfolio(item.isin).subscribe({
+          next: portfolio => {
+            this.portfolioUpdated.emit(portfolio);
+            this.splitRefreshIsin.set(null);
+          },
+          error: () => {
+            this.splitRefreshIsin.set(null);
+            this.splitRefreshWarning.set({
+              isin: item.isin,
+              message:
+                'Split saved, but prices could not be refreshed. Please refresh prices manually.',
+            });
+          },
+        });
       },
       error: error => {
         this.splitError.set(error.message || 'Unable to apply split');

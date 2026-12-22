@@ -60,6 +60,11 @@ ambiguous links cause the request to fail. Very small or large results outside t
 existing numeric support are rejected. Fractional shares are retained; cash in lieu is
 not modeled.
 
+After saving a split, the frontend requests a price refresh with `requiredIsin` in the
+`POST /api/portfolio/refresh` body. The refresh reports an error if that stock's quote
+cannot be fetched; failures for other holdings do not prevent the stock from updating.
+The saved split remains in place if refreshing prices fails.
+
 Before saving, the backend copies the original `portfolio.json` to a unique timestamped
 `.bak` file in the same directory, then atomically replaces the portfolio. A failed
 backup or save leaves the in-memory portfolio unchanged. A stale on-disk file is

@@ -99,3 +99,16 @@
     width: 100% !important;
   }
 }
+.split-refresh-status,
+.split-refresh-warning {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+}
+
+.split-refresh-status {
+  color: $accent;
+}
+
+.split-refresh-warning {
+  color: #ffba79;
+}

@@ -585,13 +585,15 @@ export class PortfolioService {
     return { success: true };
   }
 
-  public async refreshPrices(): Promise<void> {
+  public async refreshPrices(requiredIsin?: string): Promise<void> {
+    let requiredRefreshed = !requiredIsin;
     try {
       const notEmptyItems = this.rawPortfolio.filter(item =>
         item.lots.some(lot => lot.qtyRemaining > 0)
       );
       if (notEmptyItems.length === 0) {
         loggerService.info('No assets with lots found, skipping price refresh.');
+        if (requiredIsin) throw new Error('No active holding found for the price refresh');
         return;
       }
 
@@ -604,6 +606,7 @@ export class PortfolioService {
           try {
             const priceData = await priceScrapingService.getInvestingPrice(page, asset);
             if (priceData) {
+              if (asset.isin === requiredIsin) requiredRefreshed = true;
               asset.prevPrice = priceData.prevClose || priceData.currPrice;
               if (priceData.currPrice !== asset.currPrice) {
                 asset.priceUpdateDate = new Date().toISOString();
@@ -617,12 +620,31 @@ export class PortfolioService {
             await page.close();
           }
         });
-        await Promise.all(promises);
+        if (requiredIsin) {
+          const results = await Promise.allSettled(promises);
+          results.forEach((result, index) => {
+            if (result.status === 'rejected' && batch[index].isin !== requiredIsin) {
+              loggerService.warn(
+                `Price refresh failed for ${batch[index].name}: ${String(result.reason)}`
+              );
+            }
+          });
+          const requiredResult = results.find(
+            (_result, index) => batch[index].isin === requiredIsin
+          );
+          if (requiredResult?.status === 'rejected') throw requiredResult.reason;
+        } else {
+          await Promise.all(promises);
+        }
       }
       this.remap();
+      if (!requiredRefreshed) throw new Error('No updated price was available for the stock');
       loggerService.info('Prices refreshed successfully');
     } catch (error) {
       loggerService.error('Error refreshing prices:', error as Error);
+      // Some quotes may have succeeded before a different scraper failed.
+      this.remap();
+      if (requiredIsin) throw error;
     } finally {
       loggerService.emptyLine();
     }

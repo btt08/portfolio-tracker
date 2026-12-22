@@ -33,11 +33,13 @@ export class PortfolioRestService {
     );
   }
 
-  refreshPortfolio(): Observable<IPortfolio> {
-    return this.http.post<IResponse>(`${this.baseUrl}/refresh`, {}).pipe(
-      map(response => response.data),
-      catchError(this.handleError)
-    );
+  refreshPortfolio(requiredIsin?: string): Observable<IPortfolio> {
+    return this.http
+      .post<IResponse>(`${this.baseUrl}/refresh`, requiredIsin ? { requiredIsin } : {})
+      .pipe(
+        map(response => response.data),
+        catchError(this.handleError)
+      );
   }
 
   addPortfolioItem(item: {
