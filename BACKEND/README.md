@@ -55,10 +55,9 @@ Operational values must never drive fiscal PnL calculations.
 `newShares` and a boolean `adjustPrices`. The split applies to the current holding;
 it does not replay trades from a past effective date. Lots and historical transactions
 are expressed in the new units, while cost basis, proceeds, commissions and realized
-gains stay unchanged. Linked transfer breakdowns are updated on both sides; missing or
-ambiguous links cause the request to fail. Very small or large results outside the
-existing numeric support are rejected. Fractional shares are retained; cash in lieu is
-not modeled.
+gains stay unchanged. Only stocks are supported; fund transfer records are left unchanged.
+Very small or large results outside the existing numeric support are rejected. Fractional
+shares are retained; cash in lieu is not modeled.
 
 After saving a split, the frontend requests a price refresh with `requiredIsin` in the
 `POST /api/portfolio/refresh` body. The refresh reports an error if that stock's quote

@@ -17,7 +17,7 @@ const lot = (id: string, qty: number, price: number): ILot => ({
 const item = (isin: string, lots: ILot[]): IStoredPortfolioItem => ({
   isin,
   name: isin,
-  type: 'Fund',
+  type: 'Stock',
   link: '',
   currPrice: 12,
   prevPrice: 10,
@@ -91,44 +91,10 @@ describe('splitPortfolio', () => {
     });
   });
 
-  it.each(['SRC', 'TGT'])(
-    'updates only the %s side of both linked transfer breakdowns',
-    splitIsin => {
-      const service = serviceFor([item('SRC', [lot('a', 100, 5)]), item('TGT', [])]);
-      expect(
-        service.transferBetweenFunds('SRC', {
-          date: '2025-02-01',
-          sourceQtySold: 20,
-          sourcePPU: 10,
-          sourceOpAmount: 200,
-          targetIsin: 'TGT',
-          targetQtyReceived: 40,
-          targetPPU: 5,
-          targetOpAmount: 200,
-        }).success
-      ).toBe(true);
-      const before = structuredClone(service.getRawPortfolio());
-      service.applySplit(splitIsin, 10, 1, false);
-      const [source, target] = service.getRawPortfolio();
-      const out = source.transactions[0];
-      const incoming = target.transactions[0];
-      expect(out.transferBreakdown).toEqual(incoming.transferBreakdown);
-      const row = out.transferBreakdown![0];
-      expect(row.consumedQty).toBe(splitIsin === 'SRC' ? 2 : 20);
-      expect(row.sourceCostPerUnit).toBe(splitIsin === 'SRC' ? 50 : 5);
-      expect(row.targetQty).toBe(splitIsin === 'TGT' ? 4 : 40);
-      expect(row.targetCostPerUnit).toBe(splitIsin === 'TGT' ? 25 : 2.5);
-      expect(out.costBasis).toBe(before[0].transactions[0].costBasis);
-      expect(incoming.costBasis).toBe(before[1].transactions[0].costBasis);
-      expect(service.sellFromItem('TGT', '2025-03-01', 1, 30, 0).success).toBe(true);
-      expect(service.getRawPortfolio()[1].transactions[1].costBasis).toBe(
-        splitIsin === 'TGT' ? 25 : 2.5
-      );
-    }
-  );
-
-  it('rejects invalid ratios and missing transfer counterparts without mutating input', () => {
-    const service = serviceFor([item('SRC', [lot('a', 10, 5)]), item('TGT', [])]);
+  it('leaves unrelated fund transfers untouched', () => {
+    const source = { ...item('SRC', [lot('fund-lot', 10, 5)]), type: 'Fund' };
+    const target = { ...item('TGT', []), type: 'Fund' };
+    const service = serviceFor([item('ABC', [lot('stock-lot', 10, 5)]), source, target]);
     service.transferBetweenFunds('SRC', {
       date: '2025-02-01',
       sourceQtySold: 1,
@@ -139,12 +105,23 @@ describe('splitPortfolio', () => {
       targetPPU: 5,
       targetOpAmount: 10,
     });
-    const input = structuredClone(service.getRawPortfolio());
-    input[1].transactions = [];
+    const before = structuredClone(service.getRawPortfolio());
+    const result = splitPortfolio(before, 'ABC', 10, 1, false);
+    expect(result[0].lots[0].qtyRemaining).toBe(1);
+    expect(result.slice(1)).toEqual(before.slice(1));
+  });
+
+  it('rejects non-stock holdings and invalid ratios without mutating input', () => {
+    const input = [item('ABC', [lot('a', 10, 5)])];
     const original = JSON.stringify(input);
-    expect(() => splitPortfolio(input, 'SRC', 10, 1, false)).toThrow('linked transfer');
-    expect(() => splitPortfolio(input, 'SRC', 0, 1, false)).toThrow();
-    expect(() => splitPortfolio(input, 'SRC', 1, 1, false)).toThrow();
+    expect(() => splitPortfolio([{ ...input[0], type: 'Fund' }], 'ABC', 10, 1, false)).toThrow(
+      'only supported for stocks'
+    );
+    expect(() => splitPortfolio([{ ...input[0], type: 'ETF' }], 'ABC', 10, 1, false)).toThrow(
+      'only supported for stocks'
+    );
+    expect(() => splitPortfolio(input, 'ABC', 0, 1, false)).toThrow();
+    expect(() => splitPortfolio(input, 'ABC', 1, 1, false)).toThrow();
     expect(() =>
       splitPortfolio([item('ABC', [lot('a', 1, 1)])], 'ABC', 10000000, 1, false)
     ).toThrow('numeric range');
