@@ -426,6 +426,13 @@ export class PortfolioService {
     if ('error' in targetLookup) return { success: false, message: 'Target item not found' };
     const targetItem = targetLookup.item;
 
+    if (sourceItem.type?.toLowerCase() !== 'fund') {
+      return { success: false, message: 'Source item must be a fund' };
+    }
+    if (targetItem.type?.toLowerCase() !== 'fund') {
+      return { success: false, message: 'Target item must be a fund' };
+    }
+
     const sourceDateError = this.validateDisposalDate(sourceItem, date);
     if (sourceDateError) return { success: false, message: sourceDateError };
     const targetDateError = this.validateDisposalDate(targetItem, date);

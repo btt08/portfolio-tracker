@@ -125,15 +125,17 @@
                         [item]="item"
                         [submitting]="!!submitting[item.isin]"
                         (lotSubmit)="addLot(item, $event)" />
-                      <app-transfer-form
-                        [allPortfolioItems]="allPortfolioItems()"
-                        [sourceIsin]="item.isin"
-                        [maxShares]="item.numShares"
-                        [portfolioItems]="data()"
-                        [submitting]="!!transferSubmitting[item.isin]"
-                        [error]="transferError[item.isin] || ''"
-                        (onAddItem)="onAddItem.emit()"
-                        (transferSubmit)="transferFunds(item, $event)" />
+                      @if (item.type.toLowerCase() === 'fund') {
+                        <app-transfer-form
+                          [allPortfolioItems]="allPortfolioItems()"
+                          [sourceIsin]="item.isin"
+                          [maxShares]="item.numShares"
+                          [portfolioItems]="data()"
+                          [submitting]="!!transferSubmitting[item.isin]"
+                          [error]="transferError[item.isin] || ''"
+                          (onAddItem)="onAddItem.emit()"
+                          (transferSubmit)="transferFunds(item, $event)" />
+                      }
                       <app-sell-form
                         [maxShares]="item.numShares"
                         [submitting]="!!sellSubmitting[item.isin]"
