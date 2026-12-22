@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PortfolioRepository } from './portfolio-repository.service';
 import { PortfolioService } from './portfolio.service';
 import { IStoredPortfolioItem, ILot } from '../../interfaces/portfolio.interface';
@@ -44,6 +44,83 @@ function createService(items: IStoredPortfolioItem[]): PortfolioService {
 }
 
 describe('PortfolioService transferBetweenFunds', () => {
+  const transfer = {
+    date: '2025-02-01',
+    sourceQtySold: 1,
+    sourcePPU: 12,
+    sourceOpAmount: 12,
+    targetIsin: 'TGT',
+    targetQtyReceived: 1,
+    targetPPU: 12,
+    targetOpAmount: 12,
+  };
+
+  it.each([
+    ['Stock', 'Fund', 'Source'],
+    ['ETF', 'Fund', 'Source'],
+    ['Fund', 'Stock', 'Target'],
+    ['Fund', 'ETF', 'Target'],
+  ])(
+    'rejects %s source to %s target without modifying or saving',
+    (sourceType, targetType, side) => {
+      const source = {
+        ...makeItem('SRC', [makeLot('src', '2025-01-01', 5, 10)]),
+        type: sourceType,
+      };
+      const target = {
+        ...makeItem('TGT', [makeLot('tgt', '2025-01-01', 2, 20)]),
+        type: targetType,
+      };
+      source.transactions.push({
+        id: 'legacy-transfer',
+        date: '2024-12-01',
+        type: 'transfer_out',
+        qty: 1,
+        pricePerUnit: 10,
+        costBasis: 10,
+        proceeds: 0,
+        commission: 0,
+        realizedPnl: 0,
+        counterpartyIsin: 'OLD',
+        lotsConsumed: [],
+      });
+      const save = vi.fn();
+      const repo = {
+        portfolioExists: () => true,
+        loadPortfolio: () => [source, target],
+        save,
+        watch: () => undefined,
+      } as unknown as PortfolioRepository;
+      const service = new PortfolioService(repo, undefined, undefined, { autoPersist: false });
+      const before = structuredClone(service.getRawPortfolio());
+      const mappedBefore = structuredClone(service.getPortfolio());
+
+      expect(service.transferBetweenFunds('SRC', transfer)).toEqual({
+        success: false,
+        message: `${side} item must be a fund`,
+      });
+      expect(service.getRawPortfolio()).toEqual(before);
+      expect(service.getPortfolio()).toEqual(mappedBefore);
+      expect(save).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    ['Fund', 'fund'],
+    ['FUND', 'FuNd'],
+  ])('accepts case-insensitive fund types (%s to %s)', (sourceType, targetType) => {
+    const source = { ...makeItem('SRC', [makeLot('src', '2025-01-01', 5, 10)]), type: sourceType };
+    const target = { ...makeItem('TGT', []), type: targetType };
+    const service = createService([source, target]);
+
+    expect(service.transferBetweenFunds('SRC', transfer)).toEqual({ success: true });
+    const [updatedSource, updatedTarget] = service.getRawPortfolio();
+    expect(updatedSource.lots[0].qtyRemaining).toBe(4);
+    expect(updatedSource.transactions[0].type).toBe('transfer_out');
+    expect(updatedTarget.lots[0].totalCost).toBe(10);
+    expect(updatedTarget.transactions[0].type).toBe('transfer_in');
+  });
+
   it('uses the inherited acquisition date for FIFO, regardless of lot insertion order', () => {
     const newer = makeLot('newer', '2025-12-03', 4, 20);
     const transferred = {
